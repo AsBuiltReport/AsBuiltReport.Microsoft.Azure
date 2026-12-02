@@ -28,7 +28,10 @@ function Get-AbrAzDatabricks {
     process {
         try {
             if ($InfoLevel.Databricks -ge 1) {
-                $AzDatabricksWorkspaces = Get-AzDatabricksWorkspace -ErrorAction SilentlyContinue | Sort-Object Name
+                # -WarningAction suppresses the Az.Databricks 2.0.0 breaking-change notice (PrivateEndpointConnection, Authorization and
+                # ComplianceSecurityProfileComplianceStandard change from object to List). PrivateEndpointConnection is only counted and
+                # enumerated below, which works for either type; the other two properties are not used.
+                $AzDatabricksWorkspaces = Get-AzDatabricksWorkspace -WarningAction SilentlyContinue -ErrorAction SilentlyContinue | Sort-Object Name
                 if ($AzDatabricksWorkspaces) {
                     Write-PScriboMessage $LocalizedData.Collecting
                     Section -Style Heading4 $LocalizedData.Heading {
