@@ -2048,4 +2048,60 @@ GetAbrAzNetworkVirtualAppliance = ConvertFrom-StringData @'
     None = Keine
 '@
 
+# Azure Databricks Workspaces (Get-AbrAzDatabricks)
+GetAbrAzDatabricks = ConvertFrom-StringData @'
+    InfoLevel = Databricks InfoLevel auf {0} gesetzt.
+    Collecting = Azure Databricks-Workspace-Informationen werden erfasst.
+    SectionInfo = Azure Databricks ist eine auf Apache Spark basierende Analyseplattform. Jeder Workspace wird mit einer verwalteten Ressourcengruppe bereitgestellt, die die von Clustern genutzten Compute-, Speicher- und Netzwerkressourcen enthaelt.
+    ParagraphDetail = Die folgenden Abschnitte beschreiben die Konfiguration der Databricks-Workspaces im Abonnement {0}.
+    ParagraphSummary = Die folgende Tabelle fasst die Konfiguration der Databricks-Workspaces im Abonnement {0} zusammen.
+    Heading = Databricks-Workspaces
+    TableHeading = Databricks-Workspace
+    Name = Name
+    ResourceGroup = Ressourcengruppe
+    Location = Standort
+    Subscription = Abonnement
+    SubscriptionID = Abonnement-ID
+    Sku = SKU
+    ProvisioningState = Bereitstellungsstatus
+    PublicNetworkAccess = Zugriff ueber oeffentliches Netzwerk
+    WorkspaceUrl = Workspace-URL
+    WorkspaceId = Workspace-ID
+    ManagedResourceGroup = Verwaltete Ressourcengruppe
+    NoPublicIp = Sichere Clusterkonnektivitaet (keine oeffentliche IP)
+    VNetInjection = VNet-Einbindung
+    VirtualNetwork = Virtuelles Netzwerk
+    PublicSubnet = Oeffentliches Subnetz (Host)
+    PrivateSubnet = Privates Subnetz (Container)
+    RequiredNsgRule = Erforderliche NSG-Regeln
+    PrivateEndpoints = Private Endpunktverbindungen
+    DefaultStorageFirewall = Standard-Speicherfirewall
+    InfrastructureEncryption = Infrastrukturverschluesselung
+    CustomerManagedKeyDbfs = Kundenverwalteter Schluessel fuer DBFS
+    ManagedDiskKeySource = Schluesselquelle verwalteter Datentraeger
+    ManagedServicesKeySource = Schluesselquelle verwaltete Dienste
+    ComplianceSecurityProfile = Compliance-Sicherheitsprofil
+    EnhancedSecurityMonitoring = Erweiterte Sicherheitsueberwachung
+    AutomaticClusterUpdate = Automatisches Cluster-Update
+    UnityCatalog = Unity Catalog
+    ComputeMode = Compute-Modus
+    Locks = Ressourcensperren
+    Tags = Tags
+    None = Keine
+    Yes = Ja
+    No = Nein
+    NotConfigured = Nicht konfiguriert
+    VNetPeerings = Peerings virtueller Netzwerke
+    RemoteVirtualNetwork = Remote-VNet
+    PeeringState = Peeringstatus
+    AllowForwardedTraffic = Weitergeleiteter Datenverkehr
+    AllowGatewayTransit = Gatewaytransit
+    UseRemoteGateway = Remotegateway verwenden
+    PrivateEndpointConnections = Private Endpunktverbindungen
+    ConnectionStatus = Verbindungsstatus
+    GroupId = Gruppen-ID
+    AccessConnector = Zugriffsconnector
+    ErrorMessage = Databricks-Workspace-Informationen konnten nicht erfasst werden:
+'@
+
 }

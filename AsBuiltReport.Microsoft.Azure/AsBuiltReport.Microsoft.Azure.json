@@ -54,7 +54,8 @@
             "AsrRecoveryPlan",
             "AsrNetworkMapping",
             "DesktopVirtualization",
-            "NetAppFiles"
+            "NetAppFiles",
+            "Databricks"
         ]
     },
     "Filter": {
@@ -70,6 +71,7 @@
         "AvailabilitySet": 1,
         "Bastion": 1,
         "DataCollectionRule": 1,
+        "Databricks": 1,
         "DdosProtectionPlan": 1,
         "DesktopVirtualization": 1,
         "DiagnosticSetting": 1,
@@ -145,6 +147,12 @@
         },
         "DataCollectionRule": {
             "ProvisioningState": true
+        },
+        "Databricks": {
+            "ProvisioningState": true,
+            "PublicNetworkAccess": true,
+            "NoPublicIp": true,
+            "VNetInjection": true
         },
         "DdosProtectionPlan": {
             "ProvisioningState": true

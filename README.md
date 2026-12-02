@@ -45,6 +45,7 @@ The Microsoft Azure As Built Report currently supports reporting for the followi
 * Availability Sets
 * Bastion Hosts
 * Data Collection Rules
+* Databricks Workspaces
 * DDoS Protection Plans
 * Desktop Virtualization
 * Diagnostic Settings
@@ -286,7 +287,7 @@ The **Options** schema allows certain options within the report to be toggled on
 | TagCoverageLimit | Whole number above 0, or `"*"` | 10 | Sets how many of the most used tag names are shown in the `Subscription` tag coverage table, which is reported when the `Subscription` [InfoLevel](#infolevel) is configured to 2 or higher. Use `"*"` to show all tag names. Omit the setting to use the default.  |
 | NvaPublishers   | Array of Marketplace publisher ID strings | Built-in list of 10 vendors | Overrides the list of Azure Marketplace VM image publisher IDs used to identify Network Virtual Appliances (NVAs). Omit or provide an empty array to use the default list: `paloaltonetworks`, `fortinet`, `cisco`, `checkpoint`, `f5-networks`, `barracudanetworks`, `sonicwall-inc`, `juniper-networks`, `viptela`, `riverbed`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | NvaTag          | `key` or `key=value`          | (none)        | Identifies additional NVAs by resource tag as a fallback to Marketplace publisher detection. Specifying `key` alone matches any VM with that tag present; specifying `key=value` requires an exact value match.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| SectionOrder    | Array of section name strings | Default order | Controls the order in which per-subscription resource sections appear in the report. Omit the setting or provide an empty array to use the default order. Any section name omitted from the array will not be rendered, regardless of its [InfoLevel](#infolevel) setting. Valid section names: `ApplicationGateway`, `AsrNetworkMapping`, `AsrPolicy`, `AsrRecoveryPlan`, `AutomationAccount`, `AvailabilitySet`, `Bastion`, `DataCollectionRule`, `DdosProtectionPlan`, `DesktopVirtualization`, `DiagnosticSetting`, `DnsForwardingRuleset`, `DnsPrivateResolver`, `ExpressRoute`, `Firewall`, `FirewallPolicy`, `IpGroup`, `KeyVault`, `LoadBalancer`, `LogAnalyticsWorkspace`, `MaintenanceConfiguration`, `NetAppFiles`, `NetworkSecurityGroup`, `NetworkVirtualAppliance`, `NetworkWatcher`, `Policy`, `PrivateDnsZone`, `PrivateEndpoint`, `PublicIpAddress`, `RecoveryServicesVault`, `RoleAssignment`, `RouteTable`, `SiteRecovery`, `StorageAccount`, `UserAssignedManagedIdentity`, `VirtualMachine`, `VirtualNetwork`, `VirtualNetworkGateway`, `VmScaleSet`. |
+| SectionOrder    | Array of section name strings | Default order | Controls the order in which per-subscription resource sections appear in the report. Omit the setting or provide an empty array to use the default order. Any section name omitted from the array will not be rendered, regardless of its [InfoLevel](#infolevel) setting. Valid section names: `ApplicationGateway`, `AsrNetworkMapping`, `AsrPolicy`, `AsrRecoveryPlan`, `AutomationAccount`, `AvailabilitySet`, `Bastion`, `DataCollectionRule`, `Databricks`, `DdosProtectionPlan`, `DesktopVirtualization`, `DiagnosticSetting`, `DnsForwardingRuleset`, `DnsPrivateResolver`, `ExpressRoute`, `Firewall`, `FirewallPolicy`, `IpGroup`, `KeyVault`, `LoadBalancer`, `LogAnalyticsWorkspace`, `MaintenanceConfiguration`, `NetAppFiles`, `NetworkSecurityGroup`, `NetworkVirtualAppliance`, `NetworkWatcher`, `Policy`, `PrivateDnsZone`, `PrivateEndpoint`, `PublicIpAddress`, `RecoveryServicesVault`, `RoleAssignment`, `RouteTable`, `SiteRecovery`, `StorageAccount`, `UserAssignedManagedIdentity`, `VirtualMachine`, `VirtualNetwork`, `VirtualNetworkGateway`, `VmScaleSet`. |
 
 > [!NOTE]
 > Reporting of tags is not currently available on all Azure resources. Tags will only be displayed for Azure resources when the relevant section [InfoLevel](#infolevel) is configured to 2 or higher.
@@ -338,6 +339,7 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 | AvailabilitySet             |        1        |        1        |
 | Bastion                     |        1        |        2        |
 | DataCollectionRule          |        1        |        2        |
+| Databricks                  |        1        |        3        |
 | DdosProtectionPlan          |        1        |        2        |
 | DesktopVirtualization       |        1        |        4        |
 | DiagnosticSetting           |        1        |        2        |
@@ -449,6 +451,16 @@ The **DataCollectionRule** schema is used to configure health checks for Azure D
 | Sub-Schema        | Setting      | Default | Description                                                     | Highlight                                                                                 |
 |-------------------|--------------|---------|-----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
 | ProvisioningState | true / false | true    | Highlights Data Collection Rules in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+
+#### Databricks
+The **Databricks** schema is used to configure health checks for Azure Databricks workspaces.
+
+| Sub-Schema          | Setting      | Default | Description                                                                 | Highlight |
+|---------------------|--------------|---------|-----------------------------------------------------------------------------|-----------|
+| ProvisioningState   | true / false | true    | Highlights workspaces that are not in a succeeded provisioning state        | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| PublicNetworkAccess | true / false | true    | Highlights workspaces that allow public network access                      | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access is enabled |
+| NoPublicIp          | true / false | true    | Highlights workspaces where secure cluster connectivity (no public IP) is disabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Cluster nodes have public IP addresses |
+| VNetInjection       | true / false | true    | Highlights workspaces that are not deployed into a customer-managed virtual network | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Workspace is not VNet injected |
 
 #### DdosProtectionPlan
 The **DdosProtectionPlan** schema is used to configure health checks for Azure DDoS Protection Plans.
