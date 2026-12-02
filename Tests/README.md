@@ -148,6 +148,13 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
    - Validates the content reported at each `RoleAssignment` InfoLevel
    - Runs in every supported language, to catch labels that break when translated
 
+6. **Get-AbrAzDatabricks.Tests.ps1**
+   - Validates the content reported at each `Databricks` InfoLevel, including null optional settings
+   - Validates that peerings, private endpoint connections and access connectors stay with their own workspace, including same-named workspaces in different resource groups
+   - Validates that creator and principal identities appear nowhere in the output, including warnings
+   - Validates the health check highlights, and tags from the Az model's `Tag` property
+   - Runs in every supported language, to catch labels that break when translated
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**

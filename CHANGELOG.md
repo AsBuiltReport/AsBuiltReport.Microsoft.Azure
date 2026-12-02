@@ -8,6 +8,8 @@
 * Add `RoleAssignment` section to report role assignments and custom roles. Users, groups and service principals are never named, so assignments are shown as counts by role, principal type and scope
 * Add a governance summary and tag coverage to `Subscription` at InfoLevel 2, and a list of management locks at a new InfoLevel 3; `TagCoverageLimit` option sets how many tag names are shown, or `*` for all of them
 
+* Add support for Azure Databricks workspaces (`Databricks`), with a summary table at InfoLevel 1, per-workspace network, encryption and security settings at InfoLevel 2, and VNet peerings, private endpoint connections and the access connector at InfoLevel 3; `ProvisioningState`, `PublicNetworkAccess`, `NoPublicIp` and `VNetInjection` health checks highlight failed or less secure workspaces. Creators and identities are never reported
+
 ### Changed
 * Include policy assignments on resource groups and resources in `Policy.Assignments`, as a count at InfoLevel 1, a compact table at InfoLevel 2, and in full at a new InfoLevel 3
 * Show the name of the management group in policy assignment scopes, rather than its full path

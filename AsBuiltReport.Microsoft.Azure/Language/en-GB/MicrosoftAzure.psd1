@@ -2048,4 +2048,60 @@ GetAbrAzNetworkVirtualAppliance = ConvertFrom-StringData @'
     None = None
 '@
 
+# Azure Databricks Workspaces (Get-AbrAzDatabricks)
+GetAbrAzDatabricks = ConvertFrom-StringData @'
+    InfoLevel = Databricks InfoLevel set at {0}.
+    Collecting = Collecting Azure Databricks workspace information.
+    SectionInfo = Azure Databricks is an Apache Spark based analytics platform. Each workspace is deployed with a managed resource group that holds the compute, storage and networking resources used by clusters.
+    ParagraphDetail = The following sections detail the configuration of the Databricks workspace(s) within the {0} subscription.
+    ParagraphSummary = The following table summarizes the configuration of the Databricks workspace(s) within the {0} subscription.
+    Heading = Databricks Workspaces
+    TableHeading = Databricks Workspace
+    Name = Name
+    ResourceGroup = Resource Group
+    Location = Location
+    Subscription = Subscription
+    SubscriptionID = Subscription ID
+    Sku = SKU
+    ProvisioningState = Provisioning State
+    PublicNetworkAccess = Public Network Access
+    WorkspaceUrl = Workspace URL
+    WorkspaceId = Workspace ID
+    ManagedResourceGroup = Managed Resource Group
+    NoPublicIp = Secure Cluster Connectivity (No Public IP)
+    VNetInjection = VNet Injection
+    VirtualNetwork = Virtual Network
+    PublicSubnet = Public (Host) Subnet
+    PrivateSubnet = Private (Container) Subnet
+    RequiredNsgRule = Required NSG Rules
+    PrivateEndpoints = Private Endpoint Connections
+    DefaultStorageFirewall = Default Storage Firewall
+    InfrastructureEncryption = Infrastructure Encryption
+    CustomerManagedKeyDbfs = Customer-Managed Key for DBFS
+    ManagedDiskKeySource = Managed Disk Key Source
+    ManagedServicesKeySource = Managed Services Key Source
+    ComplianceSecurityProfile = Compliance Security Profile
+    EnhancedSecurityMonitoring = Enhanced Security Monitoring
+    AutomaticClusterUpdate = Automatic Cluster Update
+    UnityCatalog = Unity Catalog
+    ComputeMode = Compute Mode
+    Locks = Resource Locks
+    Tags = Tags
+    None = None
+    Yes = Yes
+    No = No
+    NotConfigured = Not Configured
+    VNetPeerings = Virtual Network Peerings
+    RemoteVirtualNetwork = Remote Virtual Network
+    PeeringState = Peering State
+    AllowForwardedTraffic = Forwarded Traffic
+    AllowGatewayTransit = Gateway Transit
+    UseRemoteGateway = Use Remote Gateway
+    PrivateEndpointConnections = Private Endpoint Connections
+    ConnectionStatus = Connection Status
+    GroupId = Group ID
+    AccessConnector = Access Connector
+    ErrorMessage = Unable to collect Databricks workspace information:
+'@
+
 }

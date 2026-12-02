@@ -490,6 +490,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDdosProtectionPlan.ps1'
         }
 
+        It 'Should have Get-AbrAzDatabricks function' {
+            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDatabricks.ps1'
+        }
+
         It 'Should have Get-AbrAzDesktopVirtualization function' {
             $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDesktopVirtualization.ps1'
         }
@@ -586,7 +590,7 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
                 'StorageAccount', 'VirtualMachine', 'VirtualNetwork', 'KeyVault', 'LoadBalancer',
                 'UserAssignedManagedIdentity', 'AutomationAccount', 'DiagnosticSetting',
                 'ApplicationGateway', 'AsrNetworkMapping', 'AsrPolicy', 'AsrRecoveryPlan', 'AvailabilitySet',
-                'Bastion', 'DataCollectionRule', 'DdosProtectionPlan', 'DesktopVirtualization', 'DnsForwardingRuleset',
+                'Bastion', 'DataCollectionRule', 'Databricks', 'DdosProtectionPlan', 'DesktopVirtualization', 'DnsForwardingRuleset',
                 'DnsPrivateResolver', 'ExpressRoute', 'Firewall', 'FirewallPolicy', 'IpGroup', 'LogAnalyticsWorkspace',
                 'MaintenanceConfiguration', 'NetAppFiles', 'NetworkSecurityGroup', 'NetworkVirtualAppliance',
                 'NetworkWatcher', 'Policy', 'PrivateDnsZone', 'PrivateEndpoint', 'PublicIpAddress', 'RoleAssignment',
@@ -769,6 +773,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DdosProtectionPlan'
         }
 
+        It 'InfoLevel should include Databricks' {
+            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Databricks'
+        }
+
         It 'InfoLevel should include DesktopVirtualization' {
             $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DesktopVirtualization'
         }
@@ -899,6 +907,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
 
         It 'HealthCheck should include DdosProtectionPlan checks' {
             $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'DdosProtectionPlan'
+        }
+
+        It 'HealthCheck should include Databricks checks' {
+            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'Databricks'
         }
 
         It 'HealthCheck should include DesktopVirtualization checks' {

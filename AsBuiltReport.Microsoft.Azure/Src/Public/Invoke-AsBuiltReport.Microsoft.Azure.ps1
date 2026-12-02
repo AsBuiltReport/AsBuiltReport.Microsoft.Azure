@@ -103,7 +103,8 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "AsrRecoveryPlan",
         "AsrNetworkMapping",
         "DesktopVirtualization",
-        "NetAppFiles"
+        "NetAppFiles",
+        "Databricks"
     )
 
     # Use custom section order if provided, otherwise use default
@@ -123,6 +124,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         'MaintenanceConfiguration'  = 'Microsoft.Maintenance/maintenanceConfigurations'
         'Bastion'               = 'Microsoft.Network/bastionHosts'
         'DataCollectionRule'    = 'Microsoft.Insights/dataCollectionRules'
+        'Databricks'            = 'Microsoft.Databricks/workspaces'
         'DdosProtectionPlan'    = 'Microsoft.Network/ddosProtectionPlans'
         'DesktopVirtualization' = 'Microsoft.DesktopVirtualization/hostpools'
         'DnsPrivateResolver'    = 'Microsoft.Network/dnsResolvers'
@@ -199,6 +201,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "PublicIpAddress" = "Get-AbrAzPublicIpAddress"
         "DesktopVirtualization" = "Get-AbrAzDesktopVirtualization"
         "NetAppFiles" = "Get-AbrAzNetAppFiles"
+        "Databricks" = "Get-AbrAzDatabricks"
     }
 
     #region foreach loop
