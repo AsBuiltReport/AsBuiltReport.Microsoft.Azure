@@ -155,7 +155,8 @@ function Get-AbrAzDatabricks {
                                         # Match the model by resource group AND name: names are only unique within a resource group
                                         $FullWorkspace = $AzDatabricksWorkspaces | Where-Object { $_.Name -eq $WorkspaceName -and $_.Id.split('/')[4] -eq $WorkspaceRg }
 
-                                        $AzVNetPeerings = Get-AzDatabricksVNetPeering -WorkspaceName $WorkspaceName -ResourceGroupName $WorkspaceRg -ErrorAction SilentlyContinue
+                                        # -WarningAction suppresses the Az.Databricks 2.0.0 breaking-change notice (address prefix properties change from String[] to List[String]); those properties are not used here
+                                        $AzVNetPeerings = Get-AzDatabricksVNetPeering -WorkspaceName $WorkspaceName -ResourceGroupName $WorkspaceRg -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
                                         if ($AzVNetPeerings) {
                                             Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.VNetPeerings {
                                                 $PeeringInfo = @()
