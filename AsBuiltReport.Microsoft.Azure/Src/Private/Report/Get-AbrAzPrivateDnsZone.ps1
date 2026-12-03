@@ -62,11 +62,7 @@ function Get-AbrAzPrivateDnsZone {
                                 $LocalizedData.ProvisioningState         = $AzPrivateDnsZone.Properties.ProvisioningState
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzPrivateDnsZone.ResourceId.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzPrivateDnsZone.ResourceId -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ($null -eq $AzPrivateDnsZone.Tags -or $AzPrivateDnsZone.Tags.Count -eq 0) {

@@ -77,11 +77,7 @@ function Get-AbrAzFirewall {
                                 $InObj[$LocalizedData.ApplicationRuleCollections] = $AzFirewall.ApplicationRuleCollections.Count
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzFirewall.Id.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzFirewall.Id -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ([string]::IsNullOrEmpty($AzFirewall.Tag)) {

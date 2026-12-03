@@ -160,6 +160,11 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
    - Validates that resource group and subscription locks are not copied to the resources inside them
    - Scans the report functions so none key locks on `$Lock.ResourceId` again
 
+8. **Resolve-AbrAzResourceLockText.Tests.ps1**
+   - Validates the Locks column text: locks on the resource, then locks inherited from its resource group and subscription, marked as inherited
+   - Validates that locks on other resource groups, subscriptions and sibling resources are not shown
+   - Runs in every supported language, to catch labels that break when translated
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**

@@ -79,11 +79,7 @@ function Get-AbrAzRecoveryServicesVault {
                                     default { $AzRsv.Properties.PrivateEndpointStateForSiteRecovery }
                                 }
                             }
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzRsv.Id.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzRsv.Id -LockMap $LockMap -None $LocalizedData.None
                             $InObj[$LocalizedData.Tags] = $(
                                 if ($AzRsv.Tags -and $AzRsv.Tags.Count -gt 0) {
                                     ($AzRsv.Tags.GetEnumerator() | ForEach-Object { "$($_.Key): $($_.Value)" }) -join [Environment]::NewLine

@@ -17,6 +17,12 @@ InvokeAsBuiltReportMicrosoftAzure = ConvertFrom-StringData @'
     ConnectingWithToken = Connexion a Azure par jeton pour le compte {0} dans le locataire {1}.
 '@
 
+# Resource lock text (Resolve-AbrAzResourceLockText)
+ResolveAbrAzResourceLockText = ConvertFrom-StringData @'
+    InheritedResourceGroup = hérité du groupe de ressources
+    InheritedSubscription = hérité de l'abonnement
+'@
+
 # Country Code to Country Name mapping (Get-CountryName)
 GetCountryName = ConvertFrom-StringData @'
     CodeNotFound = Code pays '{0}' non trouve.
