@@ -93,6 +93,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "Firewall",
         "FirewallPolicy",
         "RouteTable",
+        "RouteServer",
         "NetworkVirtualAppliance",
         "VirtualMachine",
         "AvailabilitySet",
@@ -155,6 +156,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         'PublicIpAddress'       = 'Microsoft.Network/publicIPAddresses'
         'RecoveryServicesVault' = 'Microsoft.RecoveryServices/vaults'
         'RouteTable'            = 'Microsoft.Network/routeTables'
+        'RouteServer'           = 'Microsoft.Network/virtualHubs'
         'SiteRecovery'          = 'Microsoft.RecoveryServices/vaults'
         'AsrPolicy'             = 'Microsoft.RecoveryServices/vaults'
         'AsrRecoveryPlan'       = 'Microsoft.RecoveryServices/vaults'
@@ -193,6 +195,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "RoleAssignment" = "Get-AbrAzRoleAssignment"
         "UserAssignedManagedIdentity" = "Get-AbrAzUserAssignedManagedIdentity"
         "RouteTable" = "Get-AbrAzRouteTable"
+        "RouteServer" = "Get-AbrAzRouteServer"
         "NetworkVirtualAppliance"  = "Get-AbrAzNetworkVirtualAppliance"
         "VirtualMachine" = "Get-AbrAzVirtualMachine"
         "VirtualNetworkGateway" = "Get-AbrAzVirtualNetworkGateway"

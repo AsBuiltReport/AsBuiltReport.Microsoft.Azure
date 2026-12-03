@@ -43,6 +43,7 @@
             "Firewall",
             "FirewallPolicy",
             "RouteTable",
+            "RouteServer",
             "NetworkVirtualAppliance",
             "VirtualMachine",
             "AvailabilitySet",
@@ -109,6 +110,7 @@
             "CustomRoles": 1
         },
         "RouteTable": 1,
+        "RouteServer": 1,
         "SiteRecovery": 1,
         "StorageAccount": 1,
         "Subscription": 1,
@@ -256,6 +258,10 @@
             "SoftDeleteEnabled": true,
             "ImmutabilityEnabled": true,
             "PublicNetworkAccess": true
+        },
+        "RouteServer": {
+            "ProvisioningState": true,
+            "NoPeering": true
         },
         "RouteTable": {
             "ProvisioningState": true

@@ -12,6 +12,8 @@
 * Add support for Azure Container Registries (`ContainerRegistry`), with a summary table at InfoLevel 1, per-registry SKU, network access, authentication, encryption and content policy settings at InfoLevel 2, and IP rules, private endpoint connections and geo-replications at InfoLevel 3; `ProvisioningState`, `PublicNetworkAccess`, `AdminUser` and `AnonymousPull` health checks highlight failed or less secure registries. Creators and identities are never reported
 * Add support for Azure NAT Gateways (`NatGateway`), with a summary table at InfoLevel 1, per-gateway SKU, idle timeout, zones and counts of public IP addresses, prefixes and subnets at InfoLevel 2, and the public IP addresses (with their values), prefixes and subnets at InfoLevel 3; `ProvisioningState`, `NoPublicIp` and `NoSubnet` health checks highlight failed or unused gateways
 
+* Add support for Azure Route Servers (`RouteServer`), with a summary table at InfoLevel 1, per-server ASN, IP addresses, hosted subnet and branch-to-branch setting at InfoLevel 2, and BGP peerings at InfoLevel 3; `ProvisioningState` and `NoPeering` health checks highlight failed or unused Route Servers
+
 ### Changed
 * Raise the minimum required versions to AsBuiltReport.Core 1.6.5 and AsBuiltReport.Diagram 1.0.13
 * Replace the lists of one-line `Should have X function` and `InfoLevel/HealthCheck should include X` checks in `AsBuiltReport.Microsoft.Azure.Tests.ps1` with tests that loop over `$SectionFunctionMap` and the settings the code reads, and remove tests that duplicated others or could not fail because of the module

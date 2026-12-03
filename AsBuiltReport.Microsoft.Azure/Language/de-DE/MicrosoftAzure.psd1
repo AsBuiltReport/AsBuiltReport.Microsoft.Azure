@@ -2142,6 +2142,40 @@ GetAbrAzNatGateway = ConvertFrom-StringData @'
     ErrorMessage = NAT Gateway-Informationen konnten nicht erfasst werden:
 '@
 
+# Azure Route Servers (Get-AbrAzRouteServer)
+GetAbrAzRouteServer = ConvertFrom-StringData @'
+    InfoLevel = RouteServer InfoLevel auf {0} gesetzt.
+    Collecting = Azure Route Server-Informationen werden erfasst.
+    SectionInfo = Azure Route Server vereinfacht das dynamische Routing zwischen einer virtuellen Netzwerkappliance (NVA) und einem virtuellen Netzwerk. Er tauscht Routen per BGP mit NVAs aus und gibt sie an die virtuellen Computer im virtuellen Netzwerk weiter, sodass benutzerdefinierte Routen nicht manuell aktualisiert werden müssen.
+    ParagraphDetail = Die folgenden Abschnitte beschreiben die Konfiguration der Route Server im Abonnement {0}.
+    ParagraphSummary = Die folgende Tabelle fasst die Konfiguration der Route Server im Abonnement {0} zusammen.
+    Heading = Route Server
+    TableHeading = Route Server
+    PeeringsHeading = BGP-Peerings
+    Name = Name
+    ResourceGroup = Ressourcengruppe
+    Location = Standort
+    Subscription = Abonnement
+    SubscriptionID = Abonnement-ID
+    Asn = ASN
+    IpAddresses = Route Server-IP-Adressen
+    VirtualNetwork = Virtuelles Netzwerk
+    Subnet = Subnetz
+    PublicIpAddress = Öffentliche IP-Adresse
+    BranchToBranch = Branch-to-Branch-Datenverkehr
+    HubRoutingPreference = Hub-Routingpräferenz
+    Peerings = BGP-Peerings
+    ProvisioningState = Bereitstellungsstatus
+    Locks = Ressourcensperren
+    Tags = Tags
+    None = Keine
+    Enabled = Aktiviert
+    Disabled = Deaktiviert
+    PeerAsn = Peer-ASN
+    PeerIp = Peer-IP-Adresse
+    ErrorMessage = Route Server-Informationen konnten nicht erfasst werden:
+'@
+
 # Azure Container Registries (Get-AbrAzContainerRegistry)
 GetAbrAzContainerRegistry = ConvertFrom-StringData @'
     InfoLevel = ContainerRegistry InfoLevel auf {0} gesetzt.

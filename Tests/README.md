@@ -186,6 +186,12 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
     - Needs no stubs, as the helpers make no Azure or PScribo calls. The ones that read `$reportTranslate`, `$LocalizedData` or `$AzSubscriptionLookup` from the caller have them set up in the test
     - Validates that every country code in `Get-CountryName` has a name, and the label text of `Resolve-AbrAzRoleScopeName`, in every supported language
 
+12. **Get-AbrAzRouteServer.Tests.ps1**
+    - Validates the content reported at each `RouteServer` InfoLevel, including missing optional properties and the hosted subnet parsed from its resource ID
+    - Validates that BGP peerings stay with their own route server, including same-named peerings on different route servers
+    - Validates the health check highlights, tags and locks
+    - Runs in every supported language, to catch labels that break when translated
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**
