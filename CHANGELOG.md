@@ -24,6 +24,9 @@
 * Align the "Should have minimal PSScriptAnalyzer warnings" Pester test with `PSScriptAnalyzerSettings.psd1` so it evaluates the same rule set as the PSScriptAnalyzer workflow
 
 ### Fixed
+* Fix Côte d'Ivoire (`CI`) showing as a blank country name in every language, as the country was missing from the language files
+* Fix `Resolve-AbrVNetIdFromSubnetId` returning a wrong ID when the resource group is named `virtualNetworks`, and not finding the virtual network in an ID with different casing
+* Fix `Test-AbrAzNvaVm` failing on a VM with no tags when `Options.NvaTag` is set
 * Fix the `Locks` column never showing a lock in the DDoS Protection Plan, Databricks, Firewall, Key Vault, Log Analytics Workspace, Private DNS Zone, Recovery Services Vault, Route Table, Storage Account, Virtual Network and Virtual Network Gateway sections. Locks were looked up by the locked resource's ID, but `Get-AzResourceLock` returns the lock's own ID, so they are now matched through the new `Resolve-AbrAzResourceLockMap`. Locks on a resource group or subscription are shown against the resources inside them, marked as inherited, through the new `Resolve-AbrAzResourceLockText`
 * Fix `Get-AbrAzLbFrontendIpConfig` - Resolve `PublicIPAddress` to the associated public IP resource name
 * Fix per-subscription sections not being reported when `Policy` or `DiagnosticSetting` were the only sections enabled
