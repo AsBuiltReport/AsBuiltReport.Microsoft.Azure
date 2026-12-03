@@ -77,6 +77,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "VirtualNetworkGateway",
         "DdosProtectionPlan",
         "VirtualNetwork",
+        "NatGateway",
         "PublicIpAddress",
         "NetworkWatcher",
         "NetworkSecurityGroup",
@@ -125,6 +126,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         'Bastion'               = 'Microsoft.Network/bastionHosts'
         'DataCollectionRule'    = 'Microsoft.Insights/dataCollectionRules'
         'Databricks'            = 'Microsoft.Databricks/workspaces'
+        'NatGateway'            = 'Microsoft.Network/natGateways'
         'DdosProtectionPlan'    = 'Microsoft.Network/ddosProtectionPlans'
         'DesktopVirtualization' = 'Microsoft.DesktopVirtualization/hostpools'
         'DnsPrivateResolver'    = 'Microsoft.Network/dnsResolvers'
@@ -202,6 +204,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "DesktopVirtualization" = "Get-AbrAzDesktopVirtualization"
         "NetAppFiles" = "Get-AbrAzNetAppFiles"
         "Databricks" = "Get-AbrAzDatabricks"
+        "NatGateway" = "Get-AbrAzNatGateway"
     }
 
     #region foreach loop

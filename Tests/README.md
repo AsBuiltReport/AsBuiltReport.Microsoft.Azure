@@ -165,6 +165,12 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
    - Validates that locks on other resource groups, subscriptions and sibling resources are not shown
    - Runs in every supported language, to catch labels that break when translated
 
+9. **Get-AbrAzNatGateway.Tests.ps1**
+   - Validates the content reported at each `NatGateway` InfoLevel, including gateways with no addresses, prefixes or zones
+   - Validates that subnets are matched to a gateway by its ID, including same-named gateways in different resource groups
+   - Validates the health check highlights, tags and locks
+   - Runs in every supported language, to catch labels that break when translated
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**
