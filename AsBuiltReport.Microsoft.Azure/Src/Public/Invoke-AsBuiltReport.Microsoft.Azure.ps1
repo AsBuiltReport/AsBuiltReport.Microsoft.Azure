@@ -96,6 +96,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "VirtualMachine",
         "AvailabilitySet",
         "VmScaleSet",
+        "ContainerRegistry",
         "MaintenanceConfiguration",
         "AutomationAccount",
         "RecoveryServicesVault",
@@ -124,6 +125,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         'VmScaleSet'                = 'Microsoft.Compute/virtualMachineScaleSets'
         'MaintenanceConfiguration'  = 'Microsoft.Maintenance/maintenanceConfigurations'
         'Bastion'               = 'Microsoft.Network/bastionHosts'
+        'ContainerRegistry'     = 'Microsoft.ContainerRegistry/registries'
         'DataCollectionRule'    = 'Microsoft.Insights/dataCollectionRules'
         'Databricks'            = 'Microsoft.Databricks/workspaces'
         'NatGateway'            = 'Microsoft.Network/natGateways'
@@ -169,6 +171,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "VmScaleSet" = "Get-AbrAzVmScaleSet"
         "MaintenanceConfiguration" = "Get-AbrAzMaintenanceConfiguration"
         "Bastion" = "Get-AbrAzBastion"
+        "ContainerRegistry" = "Get-AbrAzContainerRegistry"
         "DataCollectionRule" = "Get-AbrAzDataCollectionRule"
         "DdosProtectionPlan" = "Get-AbrAzDdosProtectionPlan"
         "DnsPrivateResolver" = "Get-AbrAzDnsPrivateResolver"

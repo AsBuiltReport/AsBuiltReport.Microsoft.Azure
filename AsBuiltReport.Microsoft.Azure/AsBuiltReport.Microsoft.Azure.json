@@ -47,6 +47,7 @@
             "VirtualMachine",
             "AvailabilitySet",
             "VmScaleSet",
+            "ContainerRegistry",
             "MaintenanceConfiguration",
             "AutomationAccount",
             "RecoveryServicesVault",
@@ -71,6 +72,7 @@
         "AutomationAccount": 1,
         "AvailabilitySet": 1,
         "Bastion": 1,
+        "ContainerRegistry": 1,
         "DataCollectionRule": 1,
         "Databricks": 1,
         "DdosProtectionPlan": 1,
@@ -146,6 +148,12 @@
         },
         "Bastion": {
             "ProvisioningState": true
+        },
+        "ContainerRegistry": {
+            "ProvisioningState": true,
+            "PublicNetworkAccess": true,
+            "AdminUser": true,
+            "AnonymousPull": true
         },
         "DataCollectionRule": {
             "ProvisioningState": true

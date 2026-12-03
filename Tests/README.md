@@ -171,6 +171,13 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
    - Validates the health check highlights, tags and locks
    - Runs in every supported language, to catch labels that break when translated
 
+10. **Get-AbrAzContainerRegistry.Tests.ps1**
+    - Validates the content reported at each `ContainerRegistry` InfoLevel, including null optional settings and tags from the Az model's `Tag` property
+    - Validates that replications are read for Premium registries only, and stay with their own registry, including same-named registries in different resource groups
+    - Validates that creator and identity principals appear nowhere in the output, including warnings
+    - Validates the health check highlights and locks
+    - Runs in every supported language, to catch labels that break when translated
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**

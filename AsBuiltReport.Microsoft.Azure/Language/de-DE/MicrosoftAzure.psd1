@@ -2141,4 +2141,57 @@ GetAbrAzNatGateway = ConvertFrom-StringData @'
     ErrorMessage = NAT Gateway-Informationen konnten nicht erfasst werden:
 '@
 
+# Azure Container Registries (Get-AbrAzContainerRegistry)
+GetAbrAzContainerRegistry = ConvertFrom-StringData @'
+    InfoLevel = ContainerRegistry InfoLevel auf {0} gesetzt.
+    Collecting = Azure Container Registry-Informationen werden erfasst.
+    SectionInfo = Azure Container Registry ist eine verwaltete Registrierung zum Speichern und Verwalten von Containerimages und zugehörigen Artefakten. Die SKU bestimmt die verfügbaren Funktionen, z. B. private Endpunkte und Georeplikation.
+    ParagraphDetail = Die folgenden Abschnitte beschreiben die Konfiguration der Containerregistrierungen im Abonnement {0}.
+    ParagraphSummary = Die folgende Tabelle fasst die Konfiguration der Containerregistrierungen im Abonnement {0} zusammen.
+    Heading = Containerregistrierungen
+    TableHeading = Containerregistrierung
+    Name = Name
+    ResourceGroup = Ressourcengruppe
+    Location = Standort
+    Subscription = Abonnement
+    SubscriptionID = Abonnement-ID
+    Sku = SKU
+    LoginServer = Anmeldeserver
+    CreationDate = Erstellungsdatum
+    ProvisioningState = Bereitstellungsstatus
+    PublicNetworkAccess = Öffentlicher Netzwerkzugriff
+    AdminUser = Administratorbenutzer
+    AnonymousPull = Anonymer Pull
+    NetworkDefaultAction = Standardaktion des Netzwerks
+    NetworkRuleBypass = Umgehung für vertrauenswürdige Dienste
+    IpRules = IP-Regeln
+    PrivateEndpointConnections = Verbindungen privater Endpunkte
+    ZoneRedundancy = Zonenredundanz
+    DataEndpoint = Dedizierte Datenendpunkte
+    CustomerManagedKey = Kundenverwalteter Schlüssel
+    IdentityType = Identitätstyp
+    RetentionPolicy = Aufbewahrungsrichtlinie
+    SoftDeletePolicy = Richtlinie für vorläufiges Löschen
+    QuarantinePolicy = Quarantänerichtlinie
+    TrustPolicy = Inhaltsvertrauensrichtlinie
+    ExportPolicy = Exportrichtlinie
+    EntraAuthAsArm = Entra-Authentifizierung als ARM
+    Locks = Ressourcensperren
+    Tags = Tags
+    None = Keine
+    NotConfigured = Nicht konfiguriert
+    Enabled = Aktiviert
+    Disabled = Deaktiviert
+    Yes = Ja
+    No = Nein
+    Days = Tage
+    IpAddressOrRange = IP-Adresse oder Bereich
+    Action = Aktion
+    PrivateEndpoint = Privater Endpunkt
+    ConnectionStatus = Verbindungsstatus
+    Replications = Replikationen
+    RegionEndpoint = Regionaler Endpunkt
+    ErrorMessage = Container Registry-Informationen konnten nicht erfasst werden:
+'@
+
 }
