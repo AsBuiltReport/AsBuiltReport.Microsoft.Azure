@@ -99,11 +99,7 @@ function Get-AbrAzStorageAccount {
                                 $LocalizedData.Created = $AzStorageAccount.CreationTime
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzStorageAccount.Id.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzStorageAccount.Id -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ([string]::IsNullOrEmpty($AzStorageAccount.Tags)) {

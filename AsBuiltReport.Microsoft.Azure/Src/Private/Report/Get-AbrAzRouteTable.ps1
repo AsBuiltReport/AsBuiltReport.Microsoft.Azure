@@ -60,11 +60,7 @@ function Get-AbrAzRouteTable {
                                         ColumnWidths = 40, 60
                                     }
 
-                                    $InObj[$LocalizedData.Locks] = $(
-                                        $rl = $LockMap[$AzRouteTable.Id.ToLower()]
-                                        if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                        else { $LocalizedData.None }
-                                    )
+                                    $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzRouteTable.Id -LockMap $LockMap -None $LocalizedData.None
 
                                     if ($Options.ShowTags) {
                                         $InObj[$LocalizedData.Tags] = if ([string]::IsNullOrEmpty($AzRouteTable.Tag)) {

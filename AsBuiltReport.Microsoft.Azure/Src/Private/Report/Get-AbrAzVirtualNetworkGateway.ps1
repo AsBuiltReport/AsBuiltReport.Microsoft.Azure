@@ -75,11 +75,7 @@ function Get-AbrAzVirtualNetworkGateway {
                                 $LocalizedData.ProvisioningState = $AzVNetGateway.ProvisioningState
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzVNetGateway.Id.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzVNetGateway.Id -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ($null -eq $AzVNetGateway.Tag -or $AzVNetGateway.Tag.Count -eq 0) {

@@ -95,11 +95,7 @@ function Get-AbrAzDatabricks {
                                 $LocalizedData.ComputeMode         = & $OrNone $AzDatabricks.ComputeMode
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzDatabricks.Id.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzDatabricks.Id -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 # The Az.Databricks model exposes Tag, not Tags, and it is not an IDictionary

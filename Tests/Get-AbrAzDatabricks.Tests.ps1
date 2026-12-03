@@ -17,6 +17,7 @@ BeforeAll {
     . (Join-Path -Path $ReportPath -ChildPath 'Get-AbrAzDatabricks.ps1')
     # The Locks column looks locks up through this helper, so it is loaded with the function
     . (Join-Path -Path $ReportPath -ChildPath 'Resolve-AbrAzResourceLockMap.ps1')
+    . (Join-Path -Path $ReportPath -ChildPath 'Resolve-AbrAzResourceLockText.ps1')
 
     $script:SubscriptionId = '11111111-1111-1111-1111-111111111111'
     # Values that must never reach the report: creator and principal identities on the workspace model
@@ -219,6 +220,13 @@ Describe 'Get-AbrAzDatabricks' {
         Invoke-Databricks
         (Get-TableRow "$($script:Text.TableHeading) - dbx-a").($script:Text.Locks) | Should -Be 'no-delete (CanNotDelete)'
         (Get-TableRow "$($script:Text.TableHeading) - dbx-b").($script:Text.Locks) | Should -Be $script:Text.None
+    }
+
+    It 'Reports a resource group lock as inherited' {
+        $LockPath = "$($script:Workspaces[1].Id -replace '/providers/.*$', '')/providers/Microsoft.Authorization/locks/rg-lock"
+        $script:Locks = @([PSCustomObject]@{ ResourceId = $LockPath; LockId = $LockPath; Name = 'rg-lock'; Properties = [PSCustomObject]@{ Level = 'ReadOnly' } })
+        Invoke-Databricks
+        (Get-TableRow "$($script:Text.TableHeading) - dbx-a").($script:Text.Locks) | Should -Match '^rg-lock \(ReadOnly, .+\)$'
     }
 
     Context 'Tags' {
