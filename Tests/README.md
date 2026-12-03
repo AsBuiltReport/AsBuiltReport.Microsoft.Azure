@@ -178,6 +178,11 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
     - Validates the health check highlights and locks
     - Runs in every supported language, to catch labels that break when translated
 
+11. **HelperFunctions.Tests.ps1**
+    - Validates the helpers that take an input and return an output: `Convert-DataSize`, `Get-CountryName`, `Resolve-AbrAzPolicyScopeName`, `Resolve-AbrAzRoleScopeName`, `Resolve-AbrVNetIdFromSubnetId`, `Test-AbrAzInfoLevelEnabled` and `Test-AbrAzNvaVm`
+    - Needs no stubs, as the helpers make no Azure or PScribo calls. The ones that read `$reportTranslate`, `$LocalizedData` or `$AzSubscriptionLookup` from the caller have them set up in the test
+    - Validates that every country code in `Get-CountryName` has a name, and the label text of `Resolve-AbrAzRoleScopeName`, in every supported language
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**

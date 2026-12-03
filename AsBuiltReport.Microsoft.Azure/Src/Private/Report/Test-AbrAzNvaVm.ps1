@@ -64,7 +64,7 @@ function Test-AbrAzNvaVm {
 
     $IsNvaByTag = $false
     if ($NvaTagKey) {
-        $TagVal = $VM.Tags[$NvaTagKey]
+        $TagVal = if ($VM.Tags) { $VM.Tags[$NvaTagKey] } else { $null }
         $IsNvaByTag = if ($NvaTagValue) { $TagVal -eq $NvaTagValue } else { $null -ne $TagVal }
     }
 

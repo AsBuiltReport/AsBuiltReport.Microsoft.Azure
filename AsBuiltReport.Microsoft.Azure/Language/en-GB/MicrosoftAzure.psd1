@@ -81,6 +81,7 @@ GetCountryName = ConvertFrom-StringData @'
     CD = Congo (Democratic Republic)
     CK = Cook Islands
     CR = Costa Rica
+    CI = Côte d'Ivoire
     HR = Croatia
     CU = Cuba
     CW = Curaçao

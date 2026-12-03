@@ -29,9 +29,8 @@ function Resolve-AbrVNetIdFromSubnetId {
 
     if ([string]::IsNullOrEmpty($SubnetId)) { return $null }
 
-    $Parts = $SubnetId.Split('/')
-    $VNetIndex = [array]::IndexOf($Parts, 'virtualNetworks')
-    if ($VNetIndex -lt 0 -or ($VNetIndex + 1) -ge $Parts.Count) { return $null }
+    # Anchored on the Microsoft.Network provider, so a resource group that happens to be named virtualNetworks is not mistaken for the segment
+    if ($SubnetId -match '^(.*?/providers/Microsoft\.Network/virtualNetworks/[^/]+)') { return $Matches[1] }
 
-    return ($Parts[0..($VNetIndex + 1)] -join '/')
+    return $null
 }
