@@ -2141,4 +2141,57 @@ GetAbrAzNatGateway = ConvertFrom-StringData @'
     ErrorMessage = No se pudo recopilar la información de la puerta de enlace NAT:
 '@
 
+# Azure Container Registries (Get-AbrAzContainerRegistry)
+GetAbrAzContainerRegistry = ConvertFrom-StringData @'
+    InfoLevel = InfoLevel de ContainerRegistry establecido en {0}.
+    Collecting = Recopilando información de Azure Container Registry.
+    SectionInfo = Azure Container Registry es un registro administrado para almacenar y administrar imágenes de contenedor y artefactos relacionados. La SKU determina las características disponibles, como los puntos de conexión privados y la replicación geográfica.
+    ParagraphDetail = Las siguientes secciones detallan la configuración de los registros de contenedor de la suscripción {0}.
+    ParagraphSummary = La siguiente tabla resume la configuración de los registros de contenedor de la suscripción {0}.
+    Heading = Registros de contenedor
+    TableHeading = Registro de contenedor
+    Name = Nombre
+    ResourceGroup = Grupo de recursos
+    Location = Ubicación
+    Subscription = Suscripción
+    SubscriptionID = ID de suscripción
+    Sku = SKU
+    LoginServer = Servidor de inicio de sesión
+    CreationDate = Fecha de creación
+    ProvisioningState = Estado de aprovisionamiento
+    PublicNetworkAccess = Acceso a la red pública
+    AdminUser = Usuario administrador
+    AnonymousPull = Extracción anónima
+    NetworkDefaultAction = Acción de red predeterminada
+    NetworkRuleBypass = Omisión de servicios de confianza
+    IpRules = Reglas de IP
+    PrivateEndpointConnections = Conexiones de punto de conexión privado
+    ZoneRedundancy = Redundancia de zona
+    DataEndpoint = Puntos de conexión de datos dedicados
+    CustomerManagedKey = Clave administrada por el cliente
+    IdentityType = Tipo de identidad
+    RetentionPolicy = Directiva de retención
+    SoftDeletePolicy = Directiva de eliminación temporal
+    QuarantinePolicy = Directiva de cuarentena
+    TrustPolicy = Directiva de confianza de contenido
+    ExportPolicy = Directiva de exportación
+    EntraAuthAsArm = Autenticación de Entra como ARM
+    Locks = Bloqueos de recursos
+    Tags = Etiquetas
+    None = Ninguno
+    NotConfigured = No configurado
+    Enabled = Habilitado
+    Disabled = Deshabilitado
+    Yes = Sí
+    No = No
+    Days = días
+    IpAddressOrRange = Dirección IP o intervalo
+    Action = Acción
+    PrivateEndpoint = Punto de conexión privado
+    ConnectionStatus = Estado de la conexión
+    Replications = Replicaciones
+    RegionEndpoint = Punto de conexión regional
+    ErrorMessage = No se pudo recopilar la información del registro de contenedor:
+'@
+
 }

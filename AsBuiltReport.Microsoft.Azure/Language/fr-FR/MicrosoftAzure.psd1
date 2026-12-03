@@ -2141,4 +2141,57 @@ GetAbrAzNatGateway = ConvertFrom-StringData @'
     ErrorMessage = Impossible de collecter les informations sur la passerelle NAT :
 '@
 
+# Azure Container Registries (Get-AbrAzContainerRegistry)
+GetAbrAzContainerRegistry = ConvertFrom-StringData @'
+    InfoLevel = InfoLevel ContainerRegistry défini sur {0}.
+    Collecting = Collecte des informations sur Azure Container Registry.
+    SectionInfo = Azure Container Registry est un registre managé pour stocker et gérer des images de conteneur et des artefacts associés. La référence SKU détermine les fonctionnalités disponibles, telles que les points de terminaison privés et la géoréplication.
+    ParagraphDetail = Les sections suivantes détaillent la configuration des registres de conteneurs de l'abonnement {0}.
+    ParagraphSummary = Le tableau suivant résume la configuration des registres de conteneurs de l'abonnement {0}.
+    Heading = Registres de conteneurs
+    TableHeading = Registre de conteneurs
+    Name = Nom
+    ResourceGroup = Groupe de ressources
+    Location = Emplacement
+    Subscription = Abonnement
+    SubscriptionID = ID de l'abonnement
+    Sku = SKU
+    LoginServer = Serveur de connexion
+    CreationDate = Date de création
+    ProvisioningState = État d'approvisionnement
+    PublicNetworkAccess = Accès au réseau public
+    AdminUser = Utilisateur administrateur
+    AnonymousPull = Extraction anonyme
+    NetworkDefaultAction = Action réseau par défaut
+    NetworkRuleBypass = Contournement pour les services approuvés
+    IpRules = Règles IP
+    PrivateEndpointConnections = Connexions de points de terminaison privés
+    ZoneRedundancy = Redondance de zone
+    DataEndpoint = Points de terminaison de données dédiés
+    CustomerManagedKey = Clé gérée par le client
+    IdentityType = Type d'identité
+    RetentionPolicy = Stratégie de rétention
+    SoftDeletePolicy = Stratégie de suppression réversible
+    QuarantinePolicy = Stratégie de quarantaine
+    TrustPolicy = Stratégie d'approbation du contenu
+    ExportPolicy = Stratégie d'exportation
+    EntraAuthAsArm = Authentification Entra en tant qu'ARM
+    Locks = Verrous de ressources
+    Tags = Balises
+    None = Aucun
+    NotConfigured = Non configuré
+    Enabled = Activé
+    Disabled = Désactivé
+    Yes = Oui
+    No = Non
+    Days = jours
+    IpAddressOrRange = Adresse IP ou plage
+    Action = Action
+    PrivateEndpoint = Point de terminaison privé
+    ConnectionStatus = État de la connexion
+    Replications = Réplications
+    RegionEndpoint = Point de terminaison régional
+    ErrorMessage = Impossible de collecter les informations sur le registre de conteneurs :
+'@
+
 }

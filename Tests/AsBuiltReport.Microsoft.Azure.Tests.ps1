@@ -494,6 +494,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDatabricks.ps1'
         }
 
+        It 'Should have Get-AbrAzContainerRegistry function' {
+            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzContainerRegistry.ps1'
+        }
+
         It 'Should have Get-AbrAzNatGateway function' {
             $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNatGateway.ps1'
         }
@@ -594,7 +598,7 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
                 'StorageAccount', 'VirtualMachine', 'VirtualNetwork', 'KeyVault', 'LoadBalancer',
                 'UserAssignedManagedIdentity', 'AutomationAccount', 'DiagnosticSetting',
                 'ApplicationGateway', 'AsrNetworkMapping', 'AsrPolicy', 'AsrRecoveryPlan', 'AvailabilitySet',
-                'Bastion', 'DataCollectionRule', 'Databricks', 'DdosProtectionPlan', 'DesktopVirtualization', 'DnsForwardingRuleset',
+                'Bastion', 'ContainerRegistry', 'DataCollectionRule', 'Databricks', 'DdosProtectionPlan', 'DesktopVirtualization', 'DnsForwardingRuleset',
                 'DnsPrivateResolver', 'ExpressRoute', 'Firewall', 'FirewallPolicy', 'IpGroup', 'LogAnalyticsWorkspace',
                 'MaintenanceConfiguration', 'NatGateway', 'NetAppFiles', 'NetworkSecurityGroup', 'NetworkVirtualAppliance',
                 'NetworkWatcher', 'Policy', 'PrivateDnsZone', 'PrivateEndpoint', 'PublicIpAddress', 'RoleAssignment',
@@ -781,6 +785,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Databricks'
         }
 
+        It 'InfoLevel should include ContainerRegistry' {
+            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'ContainerRegistry'
+        }
+
         It 'InfoLevel should include NatGateway' {
             $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NatGateway'
         }
@@ -919,6 +927,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
 
         It 'HealthCheck should include Databricks checks' {
             $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'Databricks'
+        }
+
+        It 'HealthCheck should include ContainerRegistry checks' {
+            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'ContainerRegistry'
         }
 
         It 'HealthCheck should include NatGateway checks' {

@@ -2141,4 +2141,57 @@ GetAbrAzNatGateway = ConvertFrom-StringData @'
     ErrorMessage = Unable to collect NAT Gateway information:
 '@
 
+# Azure Container Registries (Get-AbrAzContainerRegistry)
+GetAbrAzContainerRegistry = ConvertFrom-StringData @'
+    InfoLevel = ContainerRegistry InfoLevel set at {0}.
+    Collecting = Collecting Azure Container Registry information.
+    SectionInfo = Azure Container Registry is a managed registry for storing and managing container images and related artifacts. The SKU determines the available features, such as private endpoints and geo-replication.
+    ParagraphDetail = The following sections detail the configuration of the container registries within the {0} subscription.
+    ParagraphSummary = The following table summarizes the configuration of the container registries within the {0} subscription.
+    Heading = Container Registries
+    TableHeading = Container Registry
+    Name = Name
+    ResourceGroup = Resource Group
+    Location = Location
+    Subscription = Subscription
+    SubscriptionID = Subscription ID
+    Sku = SKU
+    LoginServer = Login Server
+    CreationDate = Creation Date
+    ProvisioningState = Provisioning State
+    PublicNetworkAccess = Public Network Access
+    AdminUser = Admin User
+    AnonymousPull = Anonymous Pull
+    NetworkDefaultAction = Network Default Action
+    NetworkRuleBypass = Trusted Services Bypass
+    IpRules = IP Rules
+    PrivateEndpointConnections = Private Endpoint Connections
+    ZoneRedundancy = Zone Redundancy
+    DataEndpoint = Dedicated Data Endpoints
+    CustomerManagedKey = Customer-Managed Key
+    IdentityType = Identity Type
+    RetentionPolicy = Retention Policy
+    SoftDeletePolicy = Soft Delete Policy
+    QuarantinePolicy = Quarantine Policy
+    TrustPolicy = Content Trust Policy
+    ExportPolicy = Export Policy
+    EntraAuthAsArm = Entra Authentication as ARM
+    Locks = Resource Locks
+    Tags = Tags
+    None = None
+    NotConfigured = Not Configured
+    Enabled = Enabled
+    Disabled = Disabled
+    Yes = Yes
+    No = No
+    Days = days
+    IpAddressOrRange = IP Address or Range
+    Action = Action
+    PrivateEndpoint = Private Endpoint
+    ConnectionStatus = Connection Status
+    Replications = Replications
+    RegionEndpoint = Regional Endpoint
+    ErrorMessage = Unable to collect Container Registry information:
+'@
+
 }
