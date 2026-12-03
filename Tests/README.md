@@ -155,6 +155,11 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
    - Validates the health check highlights, and tags from the Az model's `Tag` property
    - Runs in every supported language, to catch labels that break when translated
 
+7. **Resolve-AbrAzResourceLockMap.Tests.ps1**
+   - Validates that locks are mapped to the resource they are applied to, using the lock's own path as `Get-AzResourceLock` returns it
+   - Validates that resource group and subscription locks are not copied to the resources inside them
+   - Scans the report functions so none key locks on `$Lock.ResourceId` again
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**

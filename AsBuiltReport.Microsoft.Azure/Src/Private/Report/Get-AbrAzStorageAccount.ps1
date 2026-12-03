@@ -34,13 +34,8 @@ function Get-AbrAzStorageAccount {
                             Paragraph $LocalizedData.SectionInfo
                             BlankLine
                         }
-                        $LockMap = @{}
                         $AllLocks = Get-AzResourceLock -ErrorAction SilentlyContinue
-                        foreach ($Lock in $AllLocks) {
-                            $Key = $Lock.ResourceId.ToLower()
-                            if (-not $LockMap.ContainsKey($Key)) { $LockMap[$Key] = @() }
-                            $LockMap[$Key] += $Lock
-                        }
+                        $LockMap = Resolve-AbrAzResourceLockMap -Lock $AllLocks
 
                         $AzStorageAccountInfo = @()
                         $Count = 1
