@@ -54,11 +54,11 @@ PowerShellVersion = '5.1'
 RequiredModules = @(
         @{
             ModuleName = 'AsBuiltReport.Core';
-            ModuleVersion = '1.6.4'
+            ModuleVersion = '1.6.5'
         },
         @{
             ModuleName = 'AsBuiltReport.Diagram';
-            ModuleVersion = '1.0.8'
+            ModuleVersion = '1.0.13'
         }
     )
 

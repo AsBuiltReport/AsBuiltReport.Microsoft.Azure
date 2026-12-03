@@ -50,8 +50,8 @@ jobs:
             @{ Name = 'Pester'; MinimumVersion = '5.0.0' }
             @{ Name = 'PScribo'; MinimumVersion = '0.11.1' }
             @{ Name = 'PSScriptAnalyzer'; MinimumVersion = '1.0.0' }
-            @{ Name = 'AsBuiltReport.Core'; MinimumVersion = '1.6.4' }
-            @{ Name = 'AsBuiltReport.Diagram'; MinimumVersion = '1.0.8' }
+            @{ Name = 'AsBuiltReport.Core'; MinimumVersion = '1.6.5' }
+            @{ Name = 'AsBuiltReport.Diagram'; MinimumVersion = '1.0.13' }
           )
           $MaxAttempts = 3
 

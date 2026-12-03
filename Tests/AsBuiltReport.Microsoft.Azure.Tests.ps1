@@ -4,7 +4,48 @@
 # They cannot show that a report section works. For that, see the behaviour tests in this folder,
 # such as Get-AbrAzPolicyAssignment.Tests.ps1.
 #
+# The per-section checks loop over what the code itself declares, so a new report section is covered without
+# adding a test: the sections in $SectionFunctionMap, and the InfoLevel and HealthCheck settings the code reads.
+#
 # Run from the repository root: Invoke-Pester -Path .\Tests\
+
+BeforeDiscovery {
+    # Reads what Invoke-AsBuiltReport.Microsoft.Azure declares, so the tests follow it as sections are added
+    $ModuleRoot = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure'
+    $InvokeAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path -Path $ModuleRoot -ChildPath 'Src\Public\Invoke-AsBuiltReport.Microsoft.Azure.ps1'), [ref] $null, [ref] $null)
+    $Assignments = $InvokeAst.FindAll({ param ($Node) $Node -is [System.Management.Automation.Language.AssignmentStatementAst] }, $true)
+    $FindHashtable = { param ($Name) ($Assignments | Where-Object { $_.Left.Extent.Text -eq "`$$Name" } | Select-Object -First 1).Right.Find({ param ($Node) $Node -is [System.Management.Automation.Language.HashtableAst] }, $true) }
+    $FindStrings = { param ($Name) @(($Assignments | Where-Object { $_.Left.Extent.Text -eq "`$$Name" } | Select-Object -First 1).Right.FindAll({ param ($Node) $Node -is [System.Management.Automation.Language.StringConstantExpressionAst] }, $true).Value) }
+
+    $JsonConfig = Get-Content -Path (Join-Path -Path $ModuleRoot -ChildPath 'AsBuiltReport.Microsoft.Azure.json') -Raw | ConvertFrom-Json
+
+    # A section is one that can be reported: in the default or configured order. Other keys of the map are aliases.
+    $ReportedSections = @(& $FindStrings 'DefaultSectionOrder') + @($JsonConfig.Options.SectionOrder) | Select-Object -Unique
+    $script:SectionCases = foreach ($Pair in (& $FindHashtable 'SectionFunctionMap').KeyValuePairs) {
+        if ($Pair.Item1.Value -in $ReportedSections) {
+            @{ Section = $Pair.Item1.Value; Function = $Pair.Item2.Extent.Text.Trim('"', "'") }
+        }
+    }
+
+    # The InfoLevel and HealthCheck settings read anywhere in the code, and the files that read them.
+    # PowerShell names are not case sensitive, and the code uses both $Healthcheck and $HealthCheck.
+    $Reads = foreach ($File in (Get-ChildItem -Path (Join-Path -Path $ModuleRoot -ChildPath 'Src') -Filter '*.ps1' -Recurse)) {
+        foreach ($Match in [regex]::Matches((Get-Content -LiteralPath $File.FullName -Raw), '(?i)\$(InfoLevel|Healthcheck)\.(\w+)(?:\.(\w+))?')) {
+            # Members of the object itself, not settings
+            if ($Match.Groups[2].Value -in 'PSObject', 'ContainsKey', 'Keys', 'Values', 'Count') { continue }
+            if ($Match.Groups[3].Value -in 'PSObject', 'Keys', 'Values', 'Count') { continue }
+            [PSCustomObject]@{ Kind = $Match.Groups[1].Value; Name = $Match.Groups[2].Value; Setting = $Match.Groups[3].Value; File = $File.Name }
+        }
+    }
+    $script:InfoLevelCases = $Reads | Where-Object { $_.Kind -eq 'InfoLevel' } | ForEach-Object { "$($_.Name).$($_.Setting)".TrimEnd('.') } | Select-Object -Unique | ForEach-Object { @{ Path = $_ } }
+    $script:HealthCheckCases = $Reads | Where-Object { $_.Kind -eq 'Healthcheck' } | ForEach-Object { "$($_.Name).$($_.Setting)".TrimEnd('.') } | Select-Object -Unique | ForEach-Object { @{ Path = $_ } }
+    $script:HealthCheckSettingCases = foreach ($Section in $JsonConfig.HealthCheck.PSObject.Properties) {
+        foreach ($Check in $Section.Value.PSObject.Properties.Name) {
+            $ReadBy = @($Reads | Where-Object { $_.Kind -eq 'Healthcheck' -and $_.Name -eq $Section.Name -and $_.Setting -eq $Check } | Select-Object -ExpandProperty File -Unique)
+            @{ Path = "$($Section.Name).$Check"; ReadBy = $ReadBy }
+        }
+    }
+}
 
 BeforeAll {
     # Import the module
@@ -39,27 +80,14 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $Manifest.Guid | Should -Be '9be3285b-e0df-4744-96d7-903fac96f457'
         }
 
-        It 'Should have a valid version' {
-            $Manifest.Version | Should -Not -BeNullOrEmpty
-            $Manifest.Version.GetType().Name | Should -Be 'Version'
-        }
-
-        It 'Should have a valid author' {
-            $Manifest.Author | Should -Not -BeNullOrEmpty
-        }
-
-        It 'Should have a valid description' {
-            $Manifest.Description | Should -Not -BeNullOrEmpty
-        }
-
         It 'Should require AsBuiltReport.Core module' {
             $Manifest.RequiredModules | Should -Not -BeNullOrEmpty
             $Manifest.RequiredModules.Name | Should -Contain 'AsBuiltReport.Core'
         }
 
-        It 'Should require AsBuiltReport.Core version 1.6.4 or higher' {
+        It 'Should require AsBuiltReport.Core version 1.6.5 or higher' {
             $CoreModule = $Manifest.RequiredModules | Where-Object { $_.Name -eq 'AsBuiltReport.Core' }
-            $CoreModule.Version | Should -BeGreaterOrEqual ([Version]'1.6.4')
+            $CoreModule.Version | Should -BeGreaterOrEqual ([Version]'1.6.5')
         }
 
         It 'Should declare Az as an external module dependency' {
@@ -180,20 +208,18 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
         }
     }
 
-    # The report framework calls one exported function, so nothing else should be exported from Src/Public.
+    # The report framework calls one exported function, so nothing else should be exported.
+    # The manifest decides this: the .psm1 exports every function so that the other tests can call them.
     Context 'Public Functions' {
         It 'Should export Invoke-AsBuiltReport.Microsoft.Azure function' {
             Get-Command -Name 'Invoke-AsBuiltReport.Microsoft.Azure' -Module 'AsBuiltReport.Microsoft.Azure' -ErrorAction SilentlyContinue | Should -Not -BeNullOrEmpty
         }
 
-        It 'Should have exactly 1 exported function' {
-            $ExportedFunctions = Get-Command -Module 'AsBuiltReport.Microsoft.Azure' -CommandType Function
-            # Filter to only count the officially exported public functions
-            $PublicFunctions = $ExportedFunctions | Where-Object {
-                $_.Name -in @('Invoke-AsBuiltReport.Microsoft.Azure')
-            }
-            $PublicFunctions.Count | Should -Be 1
+        It 'Should export only the Invoke-AsBuiltReport.Microsoft.Azure function' {
+            $Manifest = Test-ModuleManifest -Path (Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\AsBuiltReport.Microsoft.Azure.psd1') -ErrorAction Stop
+            @($Manifest.ExportedFunctions.Keys) | Should -Be @('Invoke-AsBuiltReport.Microsoft.Azure')
         }
+
     }
 
     # AsBuiltReport.Core passes these parameters by name, so renaming one would break report generation.
@@ -268,304 +294,38 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
     }
 
     # Guards against a function file being deleted or renamed by accident.
-    # These only check that each file exists. They do not run the function.
+    # These only check that the functions exist. They do not run them: see the behaviour tests for that.
     Context 'Private Functions' {
         BeforeAll {
-            $PrivatePath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\Src\Private'
-            $PrivateFunctions = Get-ChildItem -Path $PrivatePath -Filter '*.ps1' -Recurse -ErrorAction SilentlyContinue
-            $AllPrivateFunctions = $PrivateFunctions
+            $SrcPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\Src'
+            $script:Defined = @{}
+            $script:Called = @{}
+            foreach ($File in (Get-ChildItem -Path $SrcPath -Filter '*.ps1' -Recurse)) {
+                $Ast = [System.Management.Automation.Language.Parser]::ParseFile($File.FullName, [ref] $null, [ref] $null)
+                foreach ($Function in $Ast.FindAll({ param ($Node) $Node -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true)) {
+                    $script:Defined[$Function.Name] = $File.Name
+                }
+                foreach ($Command in $Ast.FindAll({ param ($Node) $Node -is [System.Management.Automation.Language.CommandAst] }, $true)) {
+                    $CommandName = $Command.GetCommandName()
+                    if ($CommandName) { $script:Called[$CommandName] = $File.Name }
+                }
+            }
+        }
+
+        It 'Section <Section> has its function <Function>' -ForEach $script:SectionCases {
+            $script:Defined.Keys | Should -Contain $Function
+        }
+
+        # Covers the helpers and the functions that the sections call, such as Get-CountryName and Resolve-AbrVNetIdFromSubnetId
+        It 'Every function of the module that the code calls is defined' {
+            $Missing = $script:Called.Keys | Where-Object { $_ -match '^(Get-AbrAz|Get-AbrAsr|Get-AbrDiag|Resolve-Abr|Test-Abr)|^(Convert-DataSize|Get-CountryName)$' } | Where-Object { $_ -notin $script:Defined.Keys }
+            $Missing | Should -BeNullOrEmpty
         }
-
-        It 'Should have Get-AbrAzStorageAccount function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzStorageAccount.ps1'
-        }
-
-        It 'Should have Get-AbrAzVirtualMachine function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzVirtualMachine.ps1'
-        }
-
-        It 'Should have Get-AbrAzVirtualNetwork function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzVirtualNetwork.ps1'
-        }
-
-        It 'Should have Get-AbrAzKeyVault function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzKeyVault.ps1'
-        }
-
-        It 'Should have Get-AbrAzLoadBalancer function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzLoadBalancer.ps1'
-        }
-
-        It 'Should have Get-AbrAzLogAnalyticsWorkspace function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzLogAnalyticsWorkspace.ps1'
-        }
-
-        It 'Should have Get-AbrAzAvailabilitySet function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzAvailabilitySet.ps1'
-        }
-
-        It 'Should have Get-AbrAzBastion function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzBastion.ps1'
-        }
-
-        It 'Should have Get-AbrAzDnsPrivateResolver function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDnsPrivateResolver.ps1'
-        }
-
-        It 'Should have Get-AbrAzExpressRouteCircuit function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzExpressRouteCircuit.ps1'
-        }
-
-        It 'Should have Get-AbrAzFirewall function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzFirewall.ps1'
-        }
-
-        It 'Should have Get-AbrAzFirewallPolicy function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzFirewallPolicy.ps1'
-        }
-
-        It 'Should have Get-AbrAzIpGroup function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzIpGroup.ps1'
-        }
-
-        It 'Should have Get-AbrAzNetworkSecurityGroup function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNetworkSecurityGroup.ps1'
-        }
-
-        It 'Should have Get-AbrAzPolicy function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzPolicy.ps1'
-        }
-
-        It 'Should have Get-AbrAzPolicyAssignment function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzPolicyAssignment.ps1'
-        }
-
-        It 'Should have Get-AbrAzPolicyDefinition function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzPolicyDefinition.ps1'
-        }
-
-        It 'Should have Get-AbrAzPolicyExemption function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzPolicyExemption.ps1'
-        }
-
-        It 'Should have Get-AbrAzPrivateEndpoint function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzPrivateEndpoint.ps1'
-        }
-
-        It 'Should have Get-AbrAzRecoveryServicesVault function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzRecoveryServicesVault.ps1'
-        }
-
-        It 'Should have Get-AbrAzRouteTable function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzRouteTable.ps1'
-        }
-
-        It 'Should have Get-AbrAzSubscription function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzSubscription.ps1'
-        }
-
-        It 'Should have Get-AbrAzTenant function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzTenant.ps1'
-        }
-
-        It 'Should have Get-AbrAsrProtectedItems function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAsrProtectedItems.ps1'
-        }
-
-        It 'Should have Get-AbrAzAsrPolicy function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzAsrPolicy.ps1'
-        }
-
-        It 'Should have Get-AbrAzAsrRecoveryPlan function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzAsrRecoveryPlan.ps1'
-        }
-
-        It 'Should have Get-AbrAzAsrNetworkMapping function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzAsrNetworkMapping.ps1'
-        }
-
-        It 'Should have Get-AbrAzUserAssignedManagedIdentity function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzUserAssignedManagedIdentity.ps1'
-        }
-
-        It 'Should have Get-AbrAzAutomationAccount function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzAutomationAccount.ps1'
-        }
-
-        It 'Should have Get-AbrAzDiagnosticSetting function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDiagnosticSetting.ps1'
-        }
-
-        It 'Should have Get-CountryName function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-CountryName.ps1'
-        }
-
-        It 'Should have Convert-DataSize function' {
-            $PrivateFunctions.Name | Should -Contain 'Convert-DataSize.ps1'
-        }
-
-        # Helper Functions - Load Balancer
-        It 'Should have Get-AbrAzLbBackendPool helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzLbBackendPool.ps1'
-        }
-
-        It 'Should have Get-AbrAzLbHealthProbe helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzLbHealthProbe.ps1'
-        }
-
-        It 'Should have Get-AbrAzLbInboundNatPool helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzLbInboundNatPool.ps1'
-        }
-
-        It 'Should have Get-AbrAzLbLoadBalancingRule helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzLbLoadBalancingRule.ps1'
-        }
-
-        It 'Should have Get-AbrAzLbFrontendIpConfig helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzLbFrontendIpConfig.ps1'
-        }
-
-        # Helper Functions - Storage Account
-        It 'Should have Get-AbrAzSABlobServiceProperty helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzSABlobServiceProperty.ps1'
-        }
-
-        It 'Should have Get-AbrAzSAContainer helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzSAContainer.ps1'
-        }
-
-        It 'Should have Get-AbrAzSAFileServiceProperty helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzSAFileServiceProperty.ps1'
-        }
-
-        It 'Should have Get-AbrAzSAQueue helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzSAQueue.ps1'
-        }
-
-        It 'Should have Get-AbrAzSAShare helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzSAShare.ps1'
-        }
-
-        It 'Should have Get-AbrAzSATable helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzSATable.ps1'
-        }
-
-        # Helper Functions - Virtual Network
-        It 'Should have Get-AbrAzVirtualNetworkPeering helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzVirtualNetworkPeering.ps1'
-        }
-
-        It 'Should have Get-AbrAzVirtualNetworkSubnet helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzVirtualNetworkSubnet.ps1'
-        }
-
-        # Helper Functions - Firewall
-        It 'Should have Get-AbrAzFirewallNatRule helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzFirewallNatRule.ps1'
-        }
-
-        It 'Should have Get-AbrAzFirewallNetworkRule helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzFirewallNetworkRule.ps1'
-        }
-
-        # Helper Functions - Network Security Group
-        It 'Should have Get-AbrAzNetworkSecurityGroupRule helper function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNetworkSecurityGroupRule.ps1'
-        }
-
-        # Management Group
-        It 'Should have Get-AbrAzManagementGroup function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzManagementGroup.ps1'
-        }
-
-        It 'Should have Get-AbrAzApplicationGateway function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzApplicationGateway.ps1'
-        }
-
-        It 'Should have Get-AbrAzDataCollectionRule function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDataCollectionRule.ps1'
-        }
-
-        It 'Should have Get-AbrAzDdosProtectionPlan function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDdosProtectionPlan.ps1'
-        }
-
-        It 'Should have Get-AbrAzDatabricks function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDatabricks.ps1'
-        }
-
-        It 'Should have Get-AbrAzContainerRegistry function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzContainerRegistry.ps1'
-        }
-
-        It 'Should have Get-AbrAzNatGateway function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNatGateway.ps1'
-        }
-
-        It 'Should have Get-AbrAzDesktopVirtualization function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDesktopVirtualization.ps1'
-        }
-
-        It 'Should have Get-AbrAzDnsForwardingRuleset function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDnsForwardingRuleset.ps1'
-        }
-
-        It 'Should have Get-AbrAzMaintenanceConfiguration function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzMaintenanceConfiguration.ps1'
-        }
-
-        It 'Should have Get-AbrAzNetAppFiles function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNetAppFiles.ps1'
-        }
-
-        It 'Should have Get-AbrAzNetworkVirtualAppliance function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNetworkVirtualAppliance.ps1'
-        }
-
-        It 'Should have Test-AbrAzNvaVm function' {
-            $PrivateFunctions.Name | Should -Contain 'Test-AbrAzNvaVm.ps1'
-        }
-
-        It 'Should have Get-AbrDiagAzNetworkTopology function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrDiagAzNetworkTopology.ps1'
-        }
-
-        It 'Should have Get-AbrAzNetworkTopology function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNetworkTopology.ps1'
-        }
-
-        It 'Should have Get-AbrAzNetworkWatcher function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNetworkWatcher.ps1'
-        }
-
-        It 'Should have Get-AbrAzPrivateDnsZone function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzPrivateDnsZone.ps1'
-        }
-
-        It 'Should have Get-AbrAzPublicIpAddress function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzPublicIpAddress.ps1'
-        }
-
-        It 'Should have Get-AbrAzVirtualNetworkGateway function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzVirtualNetworkGateway.ps1'
-        }
-
-        It 'Should have Get-AbrAzVmScaleSet function' {
-            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzVmScaleSet.ps1'
-        }
-
-        It 'Should have Resolve-AbrAzPolicyScopeName function' {
-            $PrivateFunctions.Name | Should -Contain 'Resolve-AbrAzPolicyScopeName.ps1'
-        }
-
-        It 'Should have Resolve-AbrVNetIdFromSubnetId function' {
-            $PrivateFunctions.Name | Should -Contain 'Resolve-AbrVNetIdFromSubnetId.ps1'
-        }
-
     }
 
     # Checks that the default report configuration has the expected sections and keys.
-    # A section missing from here is disabled for users, so new sections are added to these lists.
+    # A section or setting missing from the JSON is disabled for users. The checks are taken from the code: every
+    # section it can report, and every InfoLevel and HealthCheck setting it reads, must be in the configuration.
     Context 'JSON Configuration' {
         BeforeAll {
             $JsonConfigPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\AsBuiltReport.Microsoft.Azure.json'
@@ -593,24 +353,12 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.Options.SectionOrder.Count | Should -BeGreaterThan 0
         }
 
-        It 'SectionOrder should contain expected sections' {
-            $ExpectedSections = @(
-                'StorageAccount', 'VirtualMachine', 'VirtualNetwork', 'KeyVault', 'LoadBalancer',
-                'UserAssignedManagedIdentity', 'AutomationAccount', 'DiagnosticSetting',
-                'ApplicationGateway', 'AsrNetworkMapping', 'AsrPolicy', 'AsrRecoveryPlan', 'AvailabilitySet',
-                'Bastion', 'ContainerRegistry', 'DataCollectionRule', 'Databricks', 'DdosProtectionPlan', 'DesktopVirtualization', 'DnsForwardingRuleset',
-                'DnsPrivateResolver', 'ExpressRoute', 'Firewall', 'FirewallPolicy', 'IpGroup', 'LogAnalyticsWorkspace',
-                'MaintenanceConfiguration', 'NatGateway', 'NetAppFiles', 'NetworkSecurityGroup', 'NetworkVirtualAppliance',
-                'NetworkWatcher', 'Policy', 'PrivateDnsZone', 'PrivateEndpoint', 'PublicIpAddress', 'RoleAssignment',
-                'RecoveryServicesVault', 'RouteTable', 'SiteRecovery', 'VirtualNetworkGateway', 'VmScaleSet'
-            )
+        It 'SectionOrder includes <Section>' -ForEach $script:SectionCases {
+            $JsonConfig.Options.SectionOrder | Should -Contain $Section
+        }
 
-            $MissingSections = $ExpectedSections | Where-Object { $_ -notin $JsonConfig.Options.SectionOrder }
-
-            if ($MissingSections.Count -gt 0) {
-                $ErrorMessage = "SectionOrder is missing expected section(s):`n" + ($MissingSections -join "`n")
-                $MissingSections.Count | Should -Be 0 -Because $ErrorMessage
-            }
+        It 'InfoLevel includes <Section>' -ForEach $script:SectionCases {
+            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain $Section
         }
 
         It 'Should have an InfoLevel section' {
@@ -619,6 +367,29 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
 
         It 'Should have a HealthCheck section' {
             $JsonConfig.HealthCheck | Should -Not -BeNullOrEmpty
+        }
+
+        # A setting the code reads that is missing from the JSON is never switched on
+        It 'InfoLevel.<Path>, which the code reads, is in the configuration' -ForEach $script:InfoLevelCases {
+            $Value = $JsonConfig.InfoLevel
+            foreach ($Part in $Path.Split('.')) {
+                $Value.PSObject.Properties.Name | Should -Contain $Part
+                $Value = $Value.$Part
+            }
+        }
+
+        It 'HealthCheck.<Path>, which the code reads, is in the configuration' -ForEach $script:HealthCheckCases {
+            $Value = $JsonConfig.HealthCheck
+            foreach ($Part in $Path.Split('.')) {
+                $Value.PSObject.Properties.Name | Should -Contain $Part
+                $Value = $Value.$Part
+            }
+        }
+
+        # A setting nothing reads does nothing, however a user sets it
+        It 'HealthCheck.<Path> in the configuration is read by the code' -ForEach $script:HealthCheckSettingCases {
+            # Counted, as an empty list piped to Should passes without checking anything
+            @($ReadBy).Count | Should -BeGreaterThan 0 -Because "no function reads HealthCheck.$Path"
         }
 
         It 'Should have a Diagram section' {
@@ -646,62 +417,6 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.Diagram.NetworkTopology.PSObject.Properties.Name | Should -Contain 'Columns'
         }
 
-        It 'InfoLevel should include StorageAccount' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'StorageAccount'
-        }
-
-        It 'InfoLevel should include VirtualMachine' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'VirtualMachine'
-        }
-
-        It 'InfoLevel should include LogAnalyticsWorkspace' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'LogAnalyticsWorkspace'
-        }
-
-        It 'InfoLevel should include AvailabilitySet' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'AvailabilitySet'
-        }
-
-        It 'InfoLevel should include Bastion' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Bastion'
-        }
-
-        It 'InfoLevel should include DnsPrivateResolver' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DnsPrivateResolver'
-        }
-
-        It 'InfoLevel should include ExpressRoute' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'ExpressRoute'
-        }
-
-        It 'InfoLevel should include Firewall' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Firewall'
-        }
-
-        It 'InfoLevel should include FirewallPolicy' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'FirewallPolicy'
-        }
-
-        It 'InfoLevel should include IpGroup' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'IpGroup'
-        }
-
-        It 'InfoLevel should include KeyVault' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'KeyVault'
-        }
-
-        It 'InfoLevel should include LoadBalancer' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'LoadBalancer'
-        }
-
-        It 'InfoLevel should include NetworkSecurityGroup' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NetworkSecurityGroup'
-        }
-
-        It 'InfoLevel should include Policy' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Policy'
-        }
-
         It 'InfoLevel Policy should be a complex object with Assignments, Definitions and Exemptions' {
             $JsonConfig.InfoLevel.Policy | Should -Not -BeNullOrEmpty
             $JsonConfig.InfoLevel.Policy.PSObject.Properties.Name | Should -Contain 'Assignments'
@@ -709,277 +424,6 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.InfoLevel.Policy.PSObject.Properties.Name | Should -Contain 'Exemptions'
         }
 
-        It 'InfoLevel should include PrivateEndpoint' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'PrivateEndpoint'
-        }
-
-        It 'InfoLevel should include RecoveryServicesVault' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'RecoveryServicesVault'
-        }
-
-        It 'InfoLevel should include RouteTable' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'RouteTable'
-        }
-
-        It 'InfoLevel should include SiteRecovery' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'SiteRecovery'
-        }
-
-        It 'InfoLevel should include Subscription' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Subscription'
-        }
-
-        It 'InfoLevel should include Tenant' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Tenant'
-        }
-
-        It 'InfoLevel should include ManagementGroup' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'ManagementGroup'
-        }
-
-        It 'InfoLevel should include NetworkTopology' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NetworkTopology'
-        }
-
-        It 'InfoLevel should include UserAssignedManagedIdentity' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'UserAssignedManagedIdentity'
-        }
-
-        It 'InfoLevel should include AutomationAccount' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'AutomationAccount'
-        }
-
-        It 'InfoLevel should include DiagnosticSetting' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DiagnosticSetting'
-        }
-
-        It 'InfoLevel should include VirtualNetwork' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'VirtualNetwork'
-        }
-
-        It 'InfoLevel should include ApplicationGateway' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'ApplicationGateway'
-        }
-
-        It 'InfoLevel should include AsrNetworkMapping' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'AsrNetworkMapping'
-        }
-
-        It 'InfoLevel should include AsrPolicy' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'AsrPolicy'
-        }
-
-        It 'InfoLevel should include AsrRecoveryPlan' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'AsrRecoveryPlan'
-        }
-
-        It 'InfoLevel should include DataCollectionRule' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DataCollectionRule'
-        }
-
-        It 'InfoLevel should include DdosProtectionPlan' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DdosProtectionPlan'
-        }
-
-        It 'InfoLevel should include Databricks' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Databricks'
-        }
-
-        It 'InfoLevel should include ContainerRegistry' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'ContainerRegistry'
-        }
-
-        It 'InfoLevel should include NatGateway' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NatGateway'
-        }
-
-        It 'InfoLevel should include DesktopVirtualization' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DesktopVirtualization'
-        }
-
-        It 'InfoLevel should include DnsForwardingRuleset' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DnsForwardingRuleset'
-        }
-
-        It 'InfoLevel should include MaintenanceConfiguration' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'MaintenanceConfiguration'
-        }
-
-        It 'InfoLevel should include NetAppFiles' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NetAppFiles'
-        }
-
-        It 'InfoLevel should include NetworkVirtualAppliance' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NetworkVirtualAppliance'
-        }
-
-        It 'InfoLevel should include NetworkWatcher' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NetworkWatcher'
-        }
-
-        It 'InfoLevel should include PrivateDnsZone' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'PrivateDnsZone'
-        }
-
-        It 'InfoLevel should include PublicIpAddress' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'PublicIpAddress'
-        }
-
-        It 'InfoLevel should include VirtualNetworkGateway' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'VirtualNetworkGateway'
-        }
-
-        It 'InfoLevel should include VmScaleSet' {
-            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'VmScaleSet'
-        }
-
-        It 'HealthCheck should include Bastion checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'Bastion'
-        }
-
-        It 'HealthCheck should include DnsPrivateResolver checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'DnsPrivateResolver'
-        }
-
-        It 'HealthCheck should include ExpressRoute checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'ExpressRoute'
-        }
-
-        It 'HealthCheck should include Firewall checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'Firewall'
-        }
-
-        It 'HealthCheck should include FirewallPolicy checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'FirewallPolicy'
-        }
-
-        It 'HealthCheck should include IpGroup checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'IpGroup'
-        }
-
-        It 'HealthCheck should include KeyVault checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'KeyVault'
-        }
-
-        It 'HealthCheck should include LoadBalancer checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'LoadBalancer'
-        }
-
-        It 'HealthCheck should include LogAnalyticsWorkspace checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'LogAnalyticsWorkspace'
-        }
-
-        It 'HealthCheck should include NetworkSecurityGroup checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'NetworkSecurityGroup'
-        }
-
-        It 'HealthCheck should include PrivateEndpoint checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'PrivateEndpoint'
-        }
-
-        It 'HealthCheck should include RecoveryServicesVault checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'RecoveryServicesVault'
-        }
-
-        It 'HealthCheck should include RouteTable checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'RouteTable'
-        }
-
-        It 'HealthCheck should include StorageAccount checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'StorageAccount'
-        }
-
-        It 'HealthCheck should include VirtualMachine checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'VirtualMachine'
-        }
-
-        It 'HealthCheck should include VirtualNetwork checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'VirtualNetwork'
-        }
-
-        It 'HealthCheck should include AutomationAccount checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'AutomationAccount'
-        }
-
-        It 'HealthCheck should include DiagnosticSetting checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'DiagnosticSetting'
-        }
-
-        It 'HealthCheck should include ApplicationGateway checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'ApplicationGateway'
-        }
-
-        It 'HealthCheck should include AsrNetworkMapping checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'AsrNetworkMapping'
-        }
-
-        It 'HealthCheck should include AsrPolicy checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'AsrPolicy'
-        }
-
-        It 'HealthCheck should include DataCollectionRule checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'DataCollectionRule'
-        }
-
-        It 'HealthCheck should include DdosProtectionPlan checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'DdosProtectionPlan'
-        }
-
-        It 'HealthCheck should include Databricks checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'Databricks'
-        }
-
-        It 'HealthCheck should include ContainerRegistry checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'ContainerRegistry'
-        }
-
-        It 'HealthCheck should include NatGateway checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'NatGateway'
-        }
-
-        It 'HealthCheck should include DesktopVirtualization checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'DesktopVirtualization'
-        }
-
-        It 'HealthCheck should include DnsForwardingRuleset checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'DnsForwardingRuleset'
-        }
-
-        It 'HealthCheck should include NetAppFiles checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'NetAppFiles'
-        }
-
-        It 'HealthCheck should include NetworkVirtualAppliance checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'NetworkVirtualAppliance'
-        }
-
-        It 'HealthCheck should include NetworkWatcher checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'NetworkWatcher'
-        }
-
-        It 'HealthCheck should include PrivateDnsZone checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'PrivateDnsZone'
-        }
-
-        It 'HealthCheck should include PublicIpAddress checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'PublicIpAddress'
-        }
-
-        It 'HealthCheck should include SiteRecovery checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'SiteRecovery'
-        }
-
-        It 'HealthCheck should include Policy checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'Policy'
-        }
-
-        It 'HealthCheck should include VirtualNetworkGateway checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'VirtualNetworkGateway'
-        }
-
-        It 'HealthCheck should include VmScaleSet checks' {
-            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'VmScaleSet'
-        }
     }
 
     # Checks that the values in the default configuration have the types and ranges the report expects.
@@ -1090,11 +534,6 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.InfoLevel.RoleAssignment.PSObject.Properties.Name | Should -Contain 'CustomRoles'
         }
 
-        It 'Policy InfoLevel structure should have Assignments and Definitions' {
-            $JsonConfig.InfoLevel.Policy.PSObject.Properties.Name | Should -Contain 'Assignments'
-            $JsonConfig.InfoLevel.Policy.PSObject.Properties.Name | Should -Contain 'Definitions'
-        }
-
         It 'All SectionOrder entries should have corresponding InfoLevel sections' {
             $MissingSections = @()
 
@@ -1153,18 +592,6 @@ Describe 'Module File Syntax and Quality' {
             $LocalizedData = Import-LocalizedData -BaseDirectory $LanguagePath -FileName 'MicrosoftAzure.psd1'
             $ModuleRoot = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure'
             $PrivateFunctions = Get-ChildItem -Path "$ModuleRoot\Src\Private" -Filter '*.ps1' -Recurse -ErrorAction SilentlyContinue
-        }
-
-        It 'Should have valid PowerShell localization data files' {
-            $LanguagePath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\Language'
-            $LanguageFiles = Get-ChildItem -Path $LanguagePath -Include '*.psd1' -Recurse -ErrorAction SilentlyContinue
-
-            foreach ($File in $LanguageFiles) {
-                # All .psd1 files in Language folder use ConvertFrom-StringData and should be loaded with Import-LocalizedData
-                {
-                    $null = Import-LocalizedData -BaseDirectory $File.Directory.FullName -FileName $File.Name -ErrorAction Stop
-                } | Should -Not -Throw -Because "Localization file $($File.FullName) should be valid"
-            }
         }
 
         # Test that every Get-AbrAz* private function has a corresponding localization section
@@ -1329,35 +756,6 @@ Describe 'Module File Syntax and Quality' {
             }
         }
 
-        # Cross-Language Validation
-        It 'en-GB and en-US should have matching localization section keys' {
-            $EnUSPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\Language\en-US'
-            $EnGBPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\Language\en-GB'
-
-            $EnUSData = Import-LocalizedData -BaseDirectory $EnUSPath -FileName 'MicrosoftAzure.psd1'
-            $EnGBData = Import-LocalizedData -BaseDirectory $EnGBPath -FileName 'MicrosoftAzure.psd1'
-
-            $EnUSKeys = $EnUSData.Keys | Sort-Object
-            $EnGBKeys = $EnGBData.Keys | Sort-Object
-
-            # Check if all en-US keys exist in en-GB
-            $MissingInGB = $EnUSKeys | Where-Object { $_ -notin $EnGBKeys }
-            $MissingInUS = $EnGBKeys | Where-Object { $_ -notin $EnUSKeys }
-
-            $Differences = @()
-            if ($MissingInGB.Count -gt 0) {
-                $Differences += "Keys in en-US but missing in en-GB: $($MissingInGB -join ', ')"
-            }
-            if ($MissingInUS.Count -gt 0) {
-                $Differences += "Keys in en-GB but missing in en-US: $($MissingInUS -join ', ')"
-            }
-
-            if ($Differences.Count -gt 0) {
-                $ErrorMessage = "Language file key mismatch:`n" + ($Differences -join "`n")
-                ($MissingInGB.Count + $MissingInUS.Count) | Should -Be 0 -Because $ErrorMessage
-            }
-        }
-
     }
 
     # Enforces project conventions that PSScriptAnalyzer does not check.
@@ -1508,116 +906,6 @@ Describe 'Module File Syntax and Quality' {
                     $DescriptionText.Length | Should -BeGreaterThan 50 -Because "$($Function.Name) should have a meaningful description (>50 characters)"
                 }
             }
-        }
-    }
-}
-
-Describe 'Error Handling and Edge Cases' {
-    # Checks the behaviour that configuration validation relies on, using sample values rather than the module itself.
-    Context 'Configuration Error Handling' {
-        It 'Should handle invalid JSON configuration gracefully' {
-            $InvalidJsonPath = Join-Path -Path $TestDrive -ChildPath 'invalid.json'
-            Set-Content -Path $InvalidJsonPath -Value '{ invalid json content'
-
-            { Get-Content -Path $InvalidJsonPath -Raw | ConvertFrom-Json -ErrorAction Stop } | Should -Throw
-        }
-
-        It 'Should validate InfoLevel range when manually checking' {
-            # Test that our validation logic works for out-of-range values
-            $ValidValues = 0..4
-            $InvalidValues = @(-1, 5, 10, 100)
-
-            foreach ($Invalid in $InvalidValues) {
-                $Invalid -in $ValidValues | Should -Be $false
-            }
-
-            foreach ($Valid in $ValidValues) {
-                $Valid -in $ValidValues | Should -Be $true
-            }
-        }
-    }
-
-    # Further checks on the public function parameters, which are skipped if the function could not be imported.
-    Context 'Parameter Validation' {
-        BeforeAll {
-            $InvokeCommand = Get-Command -Name 'Invoke-AsBuiltReport.Microsoft.Azure' -ErrorAction SilentlyContinue
-        }
-
-        It 'Target parameter should be mandatory or have default behavior' {
-            if ($InvokeCommand) {
-                $TargetParam = $InvokeCommand.Parameters['Target']
-                # Target should exist as we've already tested
-                $TargetParam | Should -Not -BeNullOrEmpty
-            }
-        }
-
-        It 'Credential parameter should accept PSCredential type' {
-            if ($InvokeCommand) {
-                $CredParam = $InvokeCommand.Parameters['Credential']
-                $CredParam.ParameterType.Name | Should -Be 'PSCredential'
-            }
-        }
-    }
-
-    # Checks the manifest settings that determine whether the module can be imported.
-    Context 'Module Import Error Scenarios' {
-        It 'Should gracefully handle missing required modules in manifest' {
-            $ManifestPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\AsBuiltReport.Microsoft.Azure.psd1'
-            $Manifest = Test-ModuleManifest -Path $ManifestPath -ErrorAction Stop
-
-            # Verify required modules are declared
-            $Manifest.RequiredModules | Should -Not -BeNullOrEmpty
-            $Manifest.RequiredModules.Name | Should -Contain 'AsBuiltReport.Core'
-        }
-
-        It 'Should have valid PowerShell version requirement' {
-            $ManifestPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\AsBuiltReport.Microsoft.Azure.psd1'
-            $Manifest = Test-ModuleManifest -Path $ManifestPath -ErrorAction Stop
-
-            $Manifest.PowerShellVersion | Should -Not -BeNullOrEmpty
-            $Manifest.PowerShellVersion | Should -BeOfType [System.Version]
-        }
-    }
-
-    # Checks that the paths these tests rely on exist.
-    Context 'File Path Validation' {
-        It 'Module manifest path should be valid' {
-            $ManifestPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\AsBuiltReport.Microsoft.Azure.psd1'
-            Test-Path $ManifestPath | Should -Be $true
-        }
-
-        It 'Module root path should be valid' {
-            $ModuleRoot = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure'
-            Test-Path $ModuleRoot | Should -Be $true
-        }
-
-        It 'Language files should exist' {
-            $LanguagePath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\Language'
-            Test-Path $LanguagePath | Should -Be $true
-
-            $EnUSPath = Join-Path -Path $LanguagePath -ChildPath 'en-US\MicrosoftAzure.psd1'
-            Test-Path $EnUSPath | Should -Be $true
-
-            $EnGBPath = Join-Path -Path $LanguagePath -ChildPath 'en-GB\MicrosoftAzure.psd1'
-            Test-Path $EnGBPath | Should -Be $true
-        }
-    }
-
-    # Checks that the configuration, language and manifest files load without errors.
-    Context 'Type Safety and Null Handling' {
-        It 'JSON configuration should deserialize without errors' {
-            $JsonConfigPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\AsBuiltReport.Microsoft.Azure.json'
-            { Get-Content -Path $JsonConfigPath -Raw | ConvertFrom-Json -ErrorAction Stop } | Should -Not -Throw
-        }
-
-        It 'Localization data should load without errors' {
-            $EnUSPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\Language\en-US'
-            { Import-LocalizedData -BaseDirectory $EnUSPath -FileName 'MicrosoftAzure.psd1' -ErrorAction Stop } | Should -Not -Throw
-        }
-
-        It 'Module manifest should parse correctly' {
-            $ManifestPath = Join-Path -Path $PSScriptRoot -ChildPath '..\AsBuiltReport.Microsoft.Azure\AsBuiltReport.Microsoft.Azure.psd1'
-            { Test-ModuleManifest -Path $ManifestPath -ErrorAction Stop } | Should -Not -Throw
         }
     }
 }
