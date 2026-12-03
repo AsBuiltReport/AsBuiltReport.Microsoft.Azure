@@ -23,6 +23,7 @@
 * Replace `PublicIpAddress` column with `Tier` in the Bastion summary table
 * Update `actions/checkout` to v7 and `actions/upload-artifact` to v7 in `Pester.yml`, `DraftRelease.yml`, and `Release.yml` pipelines to run on Node.js 24
 * Retry PowerShell module installs in `Pester.yml`, so an intermittent PowerShell Gallery download failure does not fail the pipeline
+* Retry the `AsBuiltReport.Core` and `AsBuiltReport.Diagram` installs in `Release.yml`, so an intermittent PowerShell Gallery download failure does not interrupt a release
 * Exclude `PSUseSingularNouns` from `PSScriptAnalyzerSettings.psd1`; `Get-AbrAsrProtectedItems` is intentionally plural
 * Align the "Should have minimal PSScriptAnalyzer warnings" Pester test with `PSScriptAnalyzerSettings.psd1` so it evaluates the same rule set as the PSScriptAnalyzer workflow
 

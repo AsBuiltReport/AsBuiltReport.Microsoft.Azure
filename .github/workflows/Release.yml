@@ -13,14 +13,27 @@ jobs:
         shell: pwsh
         run: |
           Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-      - name: Install AsBuiltReport.Core module
+      - name: Install PowerShell modules
         shell: pwsh
         run: |
-          Install-Module -Name AsBuiltReport.Core -Repository PSGallery -Force
-      - name: Install AsBuiltReport.Diagram module
-        shell: pwsh
-        run: |
-          Install-Module -Name AsBuiltReport.Diagram -Repository PSGallery -Force
+          # Retry each install, as downloads from the PowerShell Gallery can fail intermittently.
+          # Nothing has been published at this point, so a failure here is safe to re-run.
+          $Modules = @('AsBuiltReport.Core', 'AsBuiltReport.Diagram')
+          $MaxAttempts = 3
+
+          foreach ($Module in $Modules) {
+            for ($Attempt = 1; $Attempt -le $MaxAttempts; $Attempt++) {
+              try {
+                Install-Module -Name $Module -Repository PSGallery -Force -ErrorAction Stop
+                break
+              } catch {
+                if ($Attempt -eq $MaxAttempts) { throw }
+                $WaitSeconds = 30 * $Attempt
+                Write-Warning "Attempt $Attempt of $MaxAttempts to install $Module failed, retrying in $WaitSeconds seconds: $($_.Exception.Message)"
+                Start-Sleep -Seconds $WaitSeconds
+              }
+            }
+          }
       - name: Test Module Manifest
         shell: pwsh
         run: |
