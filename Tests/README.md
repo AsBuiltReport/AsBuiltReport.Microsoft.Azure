@@ -186,6 +186,12 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
     - Needs no stubs, as the helpers make no Azure or PScribo calls. The ones that read `$reportTranslate`, `$LocalizedData` or `$AzSubscriptionLookup` from the caller have them set up in the test
     - Validates that every country code in `Get-CountryName` has a name, and the label text of `Resolve-AbrAzRoleScopeName`, in every supported language
 
+12. **Get-AbrAzRecoveryServicesVault.Tests.ps1**
+    - Validates the backup policies (InfoLevel 2) and protected items (InfoLevel 3) added to the vault section, including the schedule and retention text and missing optional properties
+    - Validates that policies and items stay with their own vault, and that items are read for every workload type and only at InfoLevel 3
+    - Validates the `ProtectionState` and `LastBackupStatus` health check highlights
+    - Runs in every supported language, to catch labels that break when translated
+
 ### Code Scans
 
 1. **TranslatedReportRows.Tests.ps1**
