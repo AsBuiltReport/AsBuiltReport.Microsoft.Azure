@@ -368,7 +368,7 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 | Policy > Exemptions         |        1        |        2        |
 | PrivateDnsZone              |        1        |        2        |
 | PublicIpAddress             |        1        |        2        |
-| RecoveryServicesVault       |        1        |        2        |
+| RecoveryServicesVault       |        1        |        3        |
 | RoleAssignment > Assignments |       1        |        3        |
 | RoleAssignment > CustomRoles |       1        |        2        |
 | RouteTable                  |        1        |        2        |
@@ -656,6 +656,8 @@ The **RecoveryServicesVault** schema is used to configure health checks for Azur
 | SoftDeleteEnabled             | true / false | true    | Highlights vaults where soft delete is disabled                    | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Soft delete is disabled                       |
 | ImmutabilityEnabled           | true / false | true    | Highlights vaults where immutability is not enabled                | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Vault immutability is not enabled             |
 | PublicNetworkAccess           | true / false | true    | Highlights vaults with public network access enabled               | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access is enabled              |
+| ProtectionState               | true / false | true    | Highlights protected items with a protection error (InfoLevel 3)   | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Item has a protection error                  |
+| LastBackupStatus              | true / false | true    | Highlights protected items whose last backup failed (InfoLevel 3)  | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Last backup failed                           |
 
 #### RouteTable
 The **RouteTable** schema is used to configure health checks for Azure Route Tables.

@@ -977,6 +977,21 @@ GetAbrAzRecoveryServicesVault = ConvertFrom-StringData @'
     Locks = Bloqueos
     Tags = Etiquetas
     None = Ninguno
+    BackupPolicies = Directivas de copia de seguridad
+    ProtectedItems = Elementos protegidos
+    WorkloadType = Tipo de carga de trabajo
+    Schedule = Programación
+    Retention = Retención
+    ProtectionState = Estado de protección
+    LastBackupStatus = Estado de la última copia de seguridad
+    LastBackupTime = Hora de la última copia de seguridad
+    Policy = Directiva
+    ScheduleInterval = cada {0} horas
+    RetentionDaily = Diaria: {0} días
+    RetentionWeekly = Semanal: {0} semanas
+    RetentionMonthly = Mensual: {0} meses
+    RetentionYearly = Anual: {0} años
+    RetentionSimple = {0} {1}
 '@
 
 # Azure Role Assignments (Get-AbrAzRoleAssignment)

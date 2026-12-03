@@ -255,7 +255,9 @@
             "PrivateEndpointStateForBackup": true,
             "SoftDeleteEnabled": true,
             "ImmutabilityEnabled": true,
-            "PublicNetworkAccess": true
+            "PublicNetworkAccess": true,
+            "ProtectionState": true,
+            "LastBackupStatus": true
         },
         "RouteTable": {
             "ProvisioningState": true
