@@ -47,13 +47,8 @@ function Get-AbrAzVirtualNetworkGateway {
                             }
                         }
 
-                        $LockMap = @{}
                         $AllLocks = Get-AzResourceLock -ErrorAction SilentlyContinue
-                        foreach ($Lock in $AllLocks) {
-                            $Key = $Lock.ResourceId.ToLower()
-                            if (-not $LockMap.ContainsKey($Key)) { $LockMap[$Key] = @() }
-                            $LockMap[$Key] += $Lock
-                        }
+                        $LockMap = Resolve-AbrAzResourceLockMap -Lock $AllLocks
 
                         $AzVNetGatewayInfo = @()
                         foreach ($AzVNetGateway in $AzVNetGateways) {

@@ -13,7 +13,10 @@
 BeforeAll {
     $ModulePath = Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'AsBuiltReport.Microsoft.Azure'
     $script:LanguagePath = Join-Path -Path $ModulePath -ChildPath 'Language'
-    . (Join-Path -Path (Join-Path -Path (Join-Path -Path (Join-Path -Path $ModulePath -ChildPath 'Src') -ChildPath 'Private') -ChildPath 'Report') -ChildPath 'Get-AbrAzDatabricks.ps1')
+    $ReportPath = Join-Path -Path (Join-Path -Path (Join-Path -Path $ModulePath -ChildPath 'Src') -ChildPath 'Private') -ChildPath 'Report'
+    . (Join-Path -Path $ReportPath -ChildPath 'Get-AbrAzDatabricks.ps1')
+    # The Locks column looks locks up through this helper, so it is loaded with the function
+    . (Join-Path -Path $ReportPath -ChildPath 'Resolve-AbrAzResourceLockMap.ps1')
 
     $script:SubscriptionId = '11111111-1111-1111-1111-111111111111'
     # Values that must never reach the report: creator and principal identities on the workspace model
@@ -210,7 +213,9 @@ Describe 'Get-AbrAzDatabricks' {
     }
 
     It 'Reports resource locks' {
-        $script:Locks = @([PSCustomObject]@{ ResourceId = $script:Workspaces[1].Id.ToUpper(); Name = 'no-delete'; Properties = [PSCustomObject]@{ Level = 'CanNotDelete' } })
+        # Matches Get-AzResourceLock: ResourceId and LockId both hold the lock's own path, not the locked resource's
+        $LockPath = "$($script:Workspaces[1].Id)/providers/Microsoft.Authorization/locks/no-delete"
+        $script:Locks = @([PSCustomObject]@{ ResourceId = $LockPath; LockId = $LockPath; Name = 'no-delete'; Properties = [PSCustomObject]@{ Level = 'CanNotDelete' } })
         Invoke-Databricks
         (Get-TableRow "$($script:Text.TableHeading) - dbx-a").($script:Text.Locks) | Should -Be 'no-delete (CanNotDelete)'
         (Get-TableRow "$($script:Text.TableHeading) - dbx-b").($script:Text.Locks) | Should -Be $script:Text.None

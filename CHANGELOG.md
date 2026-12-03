@@ -22,6 +22,7 @@
 * Align the "Should have minimal PSScriptAnalyzer warnings" Pester test with `PSScriptAnalyzerSettings.psd1` so it evaluates the same rule set as the PSScriptAnalyzer workflow
 
 ### Fixed
+* Fix the `Locks` column never showing a lock in the DDoS Protection Plan, Databricks, Firewall, Key Vault, Log Analytics Workspace, Private DNS Zone, Recovery Services Vault, Route Table, Storage Account, Virtual Network and Virtual Network Gateway sections. Locks were looked up by the locked resource's ID, but `Get-AzResourceLock` returns the lock's own ID, so they are now matched through the new `Resolve-AbrAzResourceLockMap`. Locks on a resource group or subscription are still not shown against the resources inside them
 * Fix `Get-AbrAzLbFrontendIpConfig` - Resolve `PublicIPAddress` to the associated public IP resource name
 * Fix per-subscription sections not being reported when `Policy` or `DiagnosticSetting` were the only sections enabled
 * Fix ExpressRoute, Firewall, IP Group, Key Vault, Load Balancer, Network Security Group and Virtual Machine sections being lost at InfoLevel 2 in the es-ES and fr-FR languages
