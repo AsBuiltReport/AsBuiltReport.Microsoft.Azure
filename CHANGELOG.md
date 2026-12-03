@@ -26,6 +26,7 @@
 * Align the "Should have minimal PSScriptAnalyzer warnings" Pester test with `PSScriptAnalyzerSettings.psd1` so it evaluates the same rule set as the PSScriptAnalyzer workflow
 
 ### Fixed
+* Fix `NetworkVirtualAppliance` being left out of the default section order, so it was only reported when `Options.SectionOrder` was set, and treat it as having resources only in subscriptions with virtual machines
 * Fix Côte d'Ivoire (`CI`) showing as a blank country name in every language, as the country was missing from the language files
 * Fix `Resolve-AbrVNetIdFromSubnetId` returning a wrong ID when the resource group is named `virtualNetworks`, and not finding the virtual network in an ID with different casing
 * Fix `Test-AbrAzNvaVm` failing on a VM with no tags when `Options.NvaTag` is set

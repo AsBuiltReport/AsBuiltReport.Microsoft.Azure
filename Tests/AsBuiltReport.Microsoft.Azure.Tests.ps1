@@ -20,7 +20,9 @@ BeforeDiscovery {
     $JsonConfig = Get-Content -Path (Join-Path -Path $ModuleRoot -ChildPath 'AsBuiltReport.Microsoft.Azure.json') -Raw | ConvertFrom-Json
 
     # A section is one that can be reported: in the default or configured order. Other keys of the map are aliases.
-    $ReportedSections = @(& $FindStrings 'DefaultSectionOrder') + @($JsonConfig.Options.SectionOrder) | Select-Object -Unique
+    $DefaultSectionOrder = @(& $FindStrings 'DefaultSectionOrder')
+    $script:DefaultOrderCases = @(@{ DefaultSectionOrder = $DefaultSectionOrder })
+    $ReportedSections = $DefaultSectionOrder + @($JsonConfig.Options.SectionOrder) | Select-Object -Unique
     $script:SectionCases = foreach ($Pair in (& $FindHashtable 'SectionFunctionMap').KeyValuePairs) {
         if ($Pair.Item1.Value -in $ReportedSections) {
             @{ Section = $Pair.Item1.Value; Function = $Pair.Item2.Extent.Text.Trim('"', "'") }
@@ -355,6 +357,12 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
 
         It 'SectionOrder includes <Section>' -ForEach $script:SectionCases {
             $JsonConfig.Options.SectionOrder | Should -Contain $Section
+        }
+
+        # Used when SectionOrder is omitted. A section left out of it is never reported for those users, as
+        # NetworkVirtualAppliance was.
+        It 'Default section order is the same as the SectionOrder in the configuration' -ForEach $script:DefaultOrderCases {
+            @($DefaultSectionOrder) | Should -Be @($JsonConfig.Options.SectionOrder)
         }
 
         It 'InfoLevel includes <Section>' -ForEach $script:SectionCases {

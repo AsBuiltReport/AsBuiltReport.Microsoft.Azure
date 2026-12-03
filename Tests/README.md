@@ -135,6 +135,7 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
 
 2. **Invoke-AsBuiltReport.Microsoft.Azure.Tests.ps1**
    - Validates which subscriptions are reported for different combinations of enabled sections
+   - Validates that `NetworkVirtualAppliance` is reported with the default section order, and only for subscriptions with virtual machines
 
 3. **Get-AbrAzDnsPrivateResolver.Tests.ps1**
    - Validates that each resolver reports its own inbound and outbound endpoints, with one row per endpoint
