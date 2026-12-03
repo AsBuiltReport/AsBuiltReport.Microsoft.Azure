@@ -192,7 +192,8 @@ function Get-AbrAzNatGateway {
                                             }
                                         }
 
-                                        $GatewaySubnets = if ($SubnetMap.ContainsKey($AzNatGateway.Id.ToLower())) { @($SubnetMap[$AzNatGateway.Id.ToLower()]) } else { @() }
+                                        # Wrapped in @() so a single subnet is still an array: Windows PowerShell 5.1 unrolls it, and an object has no Count there
+                                        $GatewaySubnets = @(if ($SubnetMap.ContainsKey($AzNatGateway.Id.ToLower())) { $SubnetMap[$AzNatGateway.Id.ToLower()] })
                                         if ($GatewaySubnets.Count -gt 0) {
                                             Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.Subnets {
                                                 $SubnetInfo = @()
