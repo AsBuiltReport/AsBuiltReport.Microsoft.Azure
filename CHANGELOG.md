@@ -13,6 +13,8 @@
 * Add support for Azure NAT Gateways (`NatGateway`), with a summary table at InfoLevel 1, per-gateway SKU, idle timeout, zones and counts of public IP addresses, prefixes and subnets at InfoLevel 2, and the public IP addresses (with their values), prefixes and subnets at InfoLevel 3; `ProvisioningState`, `NoPublicIp` and `NoSubnet` health checks highlight failed or unused gateways
 
 ### Changed
+* Raise the minimum required versions to AsBuiltReport.Core 1.6.5 and AsBuiltReport.Diagram 1.0.13
+* Replace the lists of one-line `Should have X function` and `InfoLevel/HealthCheck should include X` checks in `AsBuiltReport.Microsoft.Azure.Tests.ps1` with tests that loop over `$SectionFunctionMap` and the settings the code reads, and remove tests that duplicated others or could not fail because of the module
 * Include policy assignments on resource groups and resources in `Policy.Assignments`, as a count at InfoLevel 1, a compact table at InfoLevel 2, and in full at a new InfoLevel 3
 * Show the name of the management group in policy assignment scopes, rather than its full path
 * Extract NVA detection logic shared by `Get-AbrAzNetworkVirtualAppliance` and `Get-AbrAzNetworkTopology` into `Test-AbrAzNvaVm`
@@ -24,6 +26,7 @@
 * Align the "Should have minimal PSScriptAnalyzer warnings" Pester test with `PSScriptAnalyzerSettings.psd1` so it evaluates the same rule set as the PSScriptAnalyzer workflow
 
 ### Fixed
+* Fix `NetworkVirtualAppliance` being left out of the default section order, so it was only reported when `Options.SectionOrder` was set, and treat it as having resources only in subscriptions with virtual machines
 * Fix Côte d'Ivoire (`CI`) showing as a blank country name in every language, as the country was missing from the language files
 * Fix `Resolve-AbrVNetIdFromSubnetId` returning a wrong ID when the resource group is named `virtualNetworks`, and not finding the virtual network in an ID with different casing
 * Fix `Test-AbrAzNvaVm` failing on a VM with no tags when `Options.NvaTag` is set

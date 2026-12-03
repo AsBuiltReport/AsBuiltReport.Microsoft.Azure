@@ -93,6 +93,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "Firewall",
         "FirewallPolicy",
         "RouteTable",
+        "NetworkVirtualAppliance",
         "VirtualMachine",
         "AvailabilitySet",
         "VmScaleSet",
@@ -129,6 +130,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         'DataCollectionRule'    = 'Microsoft.Insights/dataCollectionRules'
         'Databricks'            = 'Microsoft.Databricks/workspaces'
         'NatGateway'            = 'Microsoft.Network/natGateways'
+        'NetworkVirtualAppliance' = 'Microsoft.Compute/virtualMachines'
         'DdosProtectionPlan'    = 'Microsoft.Network/ddosProtectionPlans'
         'DesktopVirtualization' = 'Microsoft.DesktopVirtualization/hostpools'
         'DnsPrivateResolver'    = 'Microsoft.Network/dnsResolvers'

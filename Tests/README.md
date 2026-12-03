@@ -8,7 +8,7 @@ Before running the tests, ensure you have the following installed:
 
 - **PowerShell 5.1** or later (PowerShell 7+ recommended)
 - **Pester 5.0** or later
-- **AsBuiltReport.Core** module (version 1.6.4 or later)
+- **AsBuiltReport.Core** module (version 1.6.5 or later)
 
 ### Installing Pester
 
@@ -76,7 +76,7 @@ The test suite is organized into the following sections:
 
 3. **Public Functions**
    - Confirms exported functions are accessible
-   - Validates function count
+   - Validates that the manifest exports only `Invoke-AsBuiltReport.Microsoft.Azure`
 
 4. **Function Parameter Validation**
    - Checks required parameters
@@ -89,14 +89,16 @@ The test suite is organized into the following sections:
    - Checks for related links
 
 6. **Private Functions**
-   - Validates naming conventions
-   - Checks for required Azure resource functions
-   - Confirms newly added functions (e.g., LogAnalyticsWorkspace)
+   - Checks that every section in `$SectionFunctionMap` has its function
+   - Checks that every module function the code calls is defined, which covers the helpers
 
 7. **JSON Configuration**
    - Validates JSON structure
    - Checks for required sections (Report, Options, Filter, InfoLevel, HealthCheck)
-   - Verifies resource-specific configurations
+   - Checks that every section the code can report is in `SectionOrder` and `InfoLevel`
+   - Checks that every `InfoLevel` and `HealthCheck` setting the code reads is in the configuration, and that every `HealthCheck` setting in the configuration is read by the code
+
+   These checks loop over what the code declares, so a new report section is covered without adding a test. They stop at the configuration: they do not show that a section works.
 
 ### Module File Syntax and Quality
 
@@ -133,6 +135,7 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
 
 2. **Invoke-AsBuiltReport.Microsoft.Azure.Tests.ps1**
    - Validates which subscriptions are reported for different combinations of enabled sections
+   - Validates that `NetworkVirtualAppliance` is reported with the default section order, and only for subscriptions with virtual machines
 
 3. **Get-AbrAzDnsPrivateResolver.Tests.ps1**
    - Validates that each resolver reports its own inbound and outbound endpoints, with one row per endpoint
@@ -216,7 +219,7 @@ jobs:
 
       - name: Install AsBuiltReport.Core
         shell: pwsh
-        run: Install-Module -Name AsBuiltReport.Core -MinimumVersion 1.6.4 -Force
+        run: Install-Module -Name AsBuiltReport.Core -MinimumVersion 1.6.5 -Force
 
       - name: Run Pester Tests
         shell: pwsh

@@ -2,6 +2,8 @@
 #
 # A subscription is only reported if it has a resource for an enabled section. Policy and DiagnosticSetting
 # have no resource type to check, so these tests cover those sections on their own and alongside others.
+# NetworkVirtualAppliance is read from virtual machines, so it is checked against those, and with the default
+# section order that is used when no SectionOrder is configured.
 #
 # The real function runs with stubbed PScribo, AsBuiltReport.Core and Az commands, so no Azure connection
 # is needed. The report sections are also stubs, which only record that they ran.
@@ -50,6 +52,9 @@ BeforeAll {
         if ($script:HasVirtualNetwork -and $ResourceType -eq 'Microsoft.Network/virtualNetworks') {
             [PSCustomObject]@{ Name = 'vnet1' }
         }
+        if ($script:HasVirtualMachine -and $ResourceType -eq 'Microsoft.Compute/virtualMachines') {
+            [PSCustomObject]@{ Name = 'vm1' }
+        }
     }
 
     # Report section stubs, which record that they ran
@@ -60,17 +65,19 @@ BeforeAll {
     function Get-AbrAzPolicy { $script:SectionsRun += 'Policy' }
     function Get-AbrAzDiagnosticSetting { $script:SectionsRun += 'DiagnosticSetting' }
     function Get-AbrAzVirtualNetwork { $script:SectionsRun += 'VirtualNetwork' }
+    function Get-AbrAzNetworkVirtualAppliance { $script:SectionsRun += 'NetworkVirtualAppliance' }
 
     function Invoke-Report {
-        param ([object] $InfoLevel, [bool] $HasVirtualNetwork)
+        param ([object] $InfoLevel, [bool] $HasVirtualNetwork, [bool] $HasVirtualMachine, [string[]] $SectionOrder = @('VirtualNetwork', 'Policy', 'DiagnosticSetting'))
         $script:Headings = @()
         $script:SectionsRun = @()
         $script:HasVirtualNetwork = $HasVirtualNetwork
+        $script:HasVirtualMachine = $HasVirtualMachine
         $ReportConfig = [PSCustomObject]@{
             Report    = [PSCustomObject]@{ }
             Filter    = [PSCustomObject]@{ Subscription = @('*') }
             InfoLevel = $InfoLevel
-            Options   = [PSCustomObject]@{ SectionOrder = @('VirtualNetwork', 'Policy', 'DiagnosticSetting') }
+            Options   = [PSCustomObject]@{ SectionOrder = $SectionOrder }
             Diagram   = [PSCustomObject]@{ }
         }
         Import-LocalizedData -BaseDirectory $script:LanguagePath -UICulture 'en-US' -FileName 'MicrosoftAzure.psd1' -BindingVariable reportTranslate
@@ -78,12 +85,13 @@ BeforeAll {
     }
 
     function New-InfoLevel {
-        param ([int] $VirtualNetwork, [int] $DiagnosticSetting, [int] $Assignments)
+        param ([int] $VirtualNetwork, [int] $DiagnosticSetting, [int] $Assignments, [int] $NetworkVirtualAppliance)
         [PSCustomObject]@{
-            Subscription      = 2
-            VirtualNetwork    = $VirtualNetwork
-            DiagnosticSetting = $DiagnosticSetting
-            Policy            = [PSCustomObject]@{ Assignments = $Assignments; Definitions = 0; Exemptions = 0 }
+            Subscription            = 2
+            VirtualNetwork          = $VirtualNetwork
+            DiagnosticSetting       = $DiagnosticSetting
+            NetworkVirtualAppliance = $NetworkVirtualAppliance
+            Policy                  = [PSCustomObject]@{ Assignments = $Assignments; Definitions = 0; Exemptions = 0 }
         }
     }
 }
@@ -119,5 +127,19 @@ Describe 'Invoke-AsBuiltReport.Microsoft.Azure subscription sections' {
         Invoke-Report -InfoLevel (New-InfoLevel -VirtualNetwork 1 -Assignments 1) -HasVirtualNetwork $true
         $script:Headings | Should -Contain $script:SubscriptionName
         $script:SectionsRun | Should -Be @('VirtualNetwork', 'Policy')
+    }
+
+    # NetworkVirtualAppliance was missing from the default section order, so it was left out unless SectionOrder was set
+    It 'Reports NetworkVirtualAppliance with the default section order' {
+        Invoke-Report -InfoLevel (New-InfoLevel -NetworkVirtualAppliance 1) -HasVirtualMachine $true -SectionOrder @()
+        $script:Headings | Should -Contain $script:SubscriptionName
+        $script:SectionsRun | Should -Be @('NetworkVirtualAppliance')
+    }
+
+    # It is found from virtual machines, so a subscription with none has nothing to report
+    It 'Hides a subscription with no virtual machines when only NetworkVirtualAppliance is enabled' {
+        Invoke-Report -InfoLevel (New-InfoLevel -NetworkVirtualAppliance 1) -HasVirtualMachine $false -SectionOrder @()
+        $script:Headings | Should -Not -Contain $script:SubscriptionName
+        $script:SectionsRun | Should -BeNullOrEmpty
     }
 }
