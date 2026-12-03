@@ -2110,4 +2110,35 @@ GetAbrAzDatabricks = ConvertFrom-StringData @'
     ErrorMessage = No se pudo recopilar la información del área de trabajo de Databricks:
 '@
 
+# Azure NAT Gateways (Get-AbrAzNatGateway)
+GetAbrAzNatGateway = ConvertFrom-StringData @'
+    InfoLevel = InfoLevel de NatGateway establecido en {0}.
+    Collecting = Recopilando información de Azure NAT Gateway.
+    SectionInfo = Azure NAT Gateway proporciona conectividad saliente a Internet a las subredes asociadas, utilizando una o varias direcciones IP públicas o prefijos como dirección de origen.
+    ParagraphDetail = Las siguientes secciones detallan la configuración de las puertas de enlace NAT de la suscripción {0}.
+    ParagraphSummary = La siguiente tabla resume la configuración de las puertas de enlace NAT de la suscripción {0}.
+    Heading = Puertas de enlace NAT
+    TableHeading = Puerta de enlace NAT
+    Name = Nombre
+    ResourceGroup = Grupo de recursos
+    Location = Ubicación
+    Subscription = Suscripción
+    SubscriptionID = ID de suscripción
+    Sku = SKU
+    IdleTimeout = Tiempo de espera de inactividad (minutos)
+    Zones = Zonas de disponibilidad
+    PublicIpAddresses = Direcciones IP públicas
+    PublicIpPrefixes = Prefijos IP públicos
+    Subnets = Subredes
+    ProvisioningState = Estado de aprovisionamiento
+    Locks = Bloqueos de recursos
+    Tags = Etiquetas
+    None = Ninguno
+    IpAddress = Dirección IP
+    IpPrefix = Prefijo IP
+    VirtualNetwork = Red virtual
+    Subnet = Subred
+    ErrorMessage = No se pudo recopilar la información de la puerta de enlace NAT:
+'@
+
 }

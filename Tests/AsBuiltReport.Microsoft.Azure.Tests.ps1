@@ -494,6 +494,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDatabricks.ps1'
         }
 
+        It 'Should have Get-AbrAzNatGateway function' {
+            $PrivateFunctions.Name | Should -Contain 'Get-AbrAzNatGateway.ps1'
+        }
+
         It 'Should have Get-AbrAzDesktopVirtualization function' {
             $PrivateFunctions.Name | Should -Contain 'Get-AbrAzDesktopVirtualization.ps1'
         }
@@ -592,7 +596,7 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
                 'ApplicationGateway', 'AsrNetworkMapping', 'AsrPolicy', 'AsrRecoveryPlan', 'AvailabilitySet',
                 'Bastion', 'DataCollectionRule', 'Databricks', 'DdosProtectionPlan', 'DesktopVirtualization', 'DnsForwardingRuleset',
                 'DnsPrivateResolver', 'ExpressRoute', 'Firewall', 'FirewallPolicy', 'IpGroup', 'LogAnalyticsWorkspace',
-                'MaintenanceConfiguration', 'NetAppFiles', 'NetworkSecurityGroup', 'NetworkVirtualAppliance',
+                'MaintenanceConfiguration', 'NatGateway', 'NetAppFiles', 'NetworkSecurityGroup', 'NetworkVirtualAppliance',
                 'NetworkWatcher', 'Policy', 'PrivateDnsZone', 'PrivateEndpoint', 'PublicIpAddress', 'RoleAssignment',
                 'RecoveryServicesVault', 'RouteTable', 'SiteRecovery', 'VirtualNetworkGateway', 'VmScaleSet'
             )
@@ -777,6 +781,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'Databricks'
         }
 
+        It 'InfoLevel should include NatGateway' {
+            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'NatGateway'
+        }
+
         It 'InfoLevel should include DesktopVirtualization' {
             $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain 'DesktopVirtualization'
         }
@@ -911,6 +919,10 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
 
         It 'HealthCheck should include Databricks checks' {
             $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'Databricks'
+        }
+
+        It 'HealthCheck should include NatGateway checks' {
+            $JsonConfig.HealthCheck.PSObject.Properties.Name | Should -Contain 'NatGateway'
         }
 
         It 'HealthCheck should include DesktopVirtualization checks' {

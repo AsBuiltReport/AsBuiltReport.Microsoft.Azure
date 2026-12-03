@@ -43,18 +43,6 @@ function Get-AbrAzDatabricks {
                         $AllLocks = Get-AzResourceLock -ErrorAction SilentlyContinue
                         $LockMap = Resolve-AbrAzResourceLockMap -Lock $AllLocks
 
-                        # Booleans on the workspace model are nullable, so null means not configured
-                        $ToYesNo = {
-                            param($Value)
-                            if ($null -eq $Value) { $LocalizedData.NotConfigured }
-                            elseif ($Value) { $LocalizedData.Yes }
-                            else { $LocalizedData.No }
-                        }
-                        $OrNone = {
-                            param($Value)
-                            if ([string]::IsNullOrEmpty($Value)) { $LocalizedData.None } else { $Value }
-                        }
-
                         $AzDatabricksInfo = @()
                         foreach ($AzDatabricks in $AzDatabricksWorkspaces) {
                             $IdParts = $AzDatabricks.Id.split('/')
@@ -64,35 +52,36 @@ function Get-AbrAzDatabricks {
                             $VNetInjected = -not [string]::IsNullOrEmpty($AzDatabricks.CustomVirtualNetworkIdValue)
                             $PrivateEndpointCount = if ($AzDatabricks.PrivateEndpointConnection) { @($AzDatabricks.PrivateEndpointConnection).Count } else { 0 }
 
+                            # Booleans on the workspace model are nullable, so null is shown as not configured rather than No
                             $InObj = [Ordered]@{
                                 $LocalizedData.Name                = $AzDatabricks.Name
                                 $LocalizedData.ResourceGroup       = $ResourceGroupName
                                 $LocalizedData.Location            = $AzLocationLookup."$($AzDatabricks.Location)"
                                 $LocalizedData.Subscription        = "$($AzSubscriptionLookup.$SubscriptionId)"
                                 $LocalizedData.SubscriptionID      = $SubscriptionId
-                                $LocalizedData.Sku                 = & $OrNone $AzDatabricks.SkuName
+                                $LocalizedData.Sku                 = if ($AzDatabricks.SkuName) { $AzDatabricks.SkuName } else { $LocalizedData.None }
                                 $LocalizedData.ProvisioningState   = $AzDatabricks.ProvisioningState
-                                $LocalizedData.PublicNetworkAccess = & $OrNone $AzDatabricks.PublicNetworkAccess
-                                $LocalizedData.WorkspaceUrl        = & $OrNone $AzDatabricks.Url
-                                $LocalizedData.WorkspaceId         = & $OrNone $AzDatabricks.WorkspaceId
-                                $LocalizedData.ManagedResourceGroup = & $OrNone $ManagedResourceGroup
-                                $LocalizedData.NoPublicIp          = & $ToYesNo $AzDatabricks.EnableNoPublicIP
-                                $LocalizedData.VNetInjection       = & $ToYesNo $VNetInjected
+                                $LocalizedData.PublicNetworkAccess = if ($AzDatabricks.PublicNetworkAccess) { $AzDatabricks.PublicNetworkAccess } else { $LocalizedData.None }
+                                $LocalizedData.WorkspaceUrl        = if ($AzDatabricks.Url) { $AzDatabricks.Url } else { $LocalizedData.None }
+                                $LocalizedData.WorkspaceId         = if ($AzDatabricks.WorkspaceId) { $AzDatabricks.WorkspaceId } else { $LocalizedData.None }
+                                $LocalizedData.ManagedResourceGroup = if ($ManagedResourceGroup) { $ManagedResourceGroup } else { $LocalizedData.None }
+                                $LocalizedData.NoPublicIp          = if ($null -eq $AzDatabricks.EnableNoPublicIP) { $LocalizedData.NotConfigured } elseif ($AzDatabricks.EnableNoPublicIP) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                $LocalizedData.VNetInjection       = if ($VNetInjected) { $LocalizedData.Yes } else { $LocalizedData.No }
                                 $LocalizedData.VirtualNetwork      = if ($VNetInjected) { $AzDatabricks.CustomVirtualNetworkIdValue.split('/')[-1] } else { $LocalizedData.None }
-                                $LocalizedData.PublicSubnet        = & $OrNone $AzDatabricks.CustomPublicSubnetNameValue
-                                $LocalizedData.PrivateSubnet       = & $OrNone $AzDatabricks.CustomPrivateSubnetNameValue
-                                $LocalizedData.RequiredNsgRule     = & $OrNone $AzDatabricks.RequiredNsgRule
+                                $LocalizedData.PublicSubnet        = if ($AzDatabricks.CustomPublicSubnetNameValue) { $AzDatabricks.CustomPublicSubnetNameValue } else { $LocalizedData.None }
+                                $LocalizedData.PrivateSubnet       = if ($AzDatabricks.CustomPrivateSubnetNameValue) { $AzDatabricks.CustomPrivateSubnetNameValue } else { $LocalizedData.None }
+                                $LocalizedData.RequiredNsgRule     = if ($AzDatabricks.RequiredNsgRule) { $AzDatabricks.RequiredNsgRule } else { $LocalizedData.None }
                                 $LocalizedData.PrivateEndpoints    = $PrivateEndpointCount
-                                $LocalizedData.DefaultStorageFirewall = & $OrNone $AzDatabricks.DefaultStorageFirewall
-                                $LocalizedData.InfrastructureEncryption = & $ToYesNo $AzDatabricks.RequireInfrastructureEncryption
-                                $LocalizedData.CustomerManagedKeyDbfs = & $ToYesNo $AzDatabricks.PrepareEncryption
-                                $LocalizedData.ManagedDiskKeySource = & $OrNone $AzDatabricks.ManagedDiskKeySource
-                                $LocalizedData.ManagedServicesKeySource = & $OrNone $AzDatabricks.ManagedServiceKeySource
-                                $LocalizedData.ComplianceSecurityProfile = & $OrNone $AzDatabricks.ComplianceSecurityProfileValue
-                                $LocalizedData.EnhancedSecurityMonitoring = & $OrNone $AzDatabricks.EnhancedSecurityMonitoringValue
-                                $LocalizedData.AutomaticClusterUpdate = & $OrNone $AzDatabricks.AutomaticClusterUpdateValue
-                                $LocalizedData.UnityCatalog        = & $ToYesNo $AzDatabricks.IsUcEnabled
-                                $LocalizedData.ComputeMode         = & $OrNone $AzDatabricks.ComputeMode
+                                $LocalizedData.DefaultStorageFirewall = if ($AzDatabricks.DefaultStorageFirewall) { $AzDatabricks.DefaultStorageFirewall } else { $LocalizedData.None }
+                                $LocalizedData.InfrastructureEncryption = if ($null -eq $AzDatabricks.RequireInfrastructureEncryption) { $LocalizedData.NotConfigured } elseif ($AzDatabricks.RequireInfrastructureEncryption) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                $LocalizedData.CustomerManagedKeyDbfs = if ($null -eq $AzDatabricks.PrepareEncryption) { $LocalizedData.NotConfigured } elseif ($AzDatabricks.PrepareEncryption) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                $LocalizedData.ManagedDiskKeySource = if ($AzDatabricks.ManagedDiskKeySource) { $AzDatabricks.ManagedDiskKeySource } else { $LocalizedData.None }
+                                $LocalizedData.ManagedServicesKeySource = if ($AzDatabricks.ManagedServiceKeySource) { $AzDatabricks.ManagedServiceKeySource } else { $LocalizedData.None }
+                                $LocalizedData.ComplianceSecurityProfile = if ($AzDatabricks.ComplianceSecurityProfileValue) { $AzDatabricks.ComplianceSecurityProfileValue } else { $LocalizedData.None }
+                                $LocalizedData.EnhancedSecurityMonitoring = if ($AzDatabricks.EnhancedSecurityMonitoringValue) { $AzDatabricks.EnhancedSecurityMonitoringValue } else { $LocalizedData.None }
+                                $LocalizedData.AutomaticClusterUpdate = if ($AzDatabricks.AutomaticClusterUpdateValue) { $AzDatabricks.AutomaticClusterUpdateValue } else { $LocalizedData.None }
+                                $LocalizedData.UnityCatalog        = if ($null -eq $AzDatabricks.IsUcEnabled) { $LocalizedData.NotConfigured } elseif ($AzDatabricks.IsUcEnabled) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                $LocalizedData.ComputeMode         = if ($AzDatabricks.ComputeMode) { $AzDatabricks.ComputeMode } else { $LocalizedData.None }
                             }
 
                             $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzDatabricks.Id -LockMap $LockMap -None $LocalizedData.None
@@ -158,10 +147,10 @@ function Get-AbrAzDatabricks {
                                                     $PeeringObj = [Ordered]@{
                                                         $LocalizedData.Name                  = $Peering.Name
                                                         $LocalizedData.RemoteVirtualNetwork  = if ($Peering.RemoteVirtualNetworkId) { $Peering.RemoteVirtualNetworkId.split('/')[-1] } else { $LocalizedData.None }
-                                                        $LocalizedData.PeeringState          = & $OrNone $Peering.PeeringState
-                                                        $LocalizedData.AllowForwardedTraffic = & $ToYesNo $Peering.AllowForwardedTraffic
-                                                        $LocalizedData.AllowGatewayTransit   = & $ToYesNo $Peering.AllowGatewayTransit
-                                                        $LocalizedData.UseRemoteGateway      = & $ToYesNo $Peering.UseRemoteGateway
+                                                        $LocalizedData.PeeringState          = if ($Peering.PeeringState) { $Peering.PeeringState } else { $LocalizedData.None }
+                                                        $LocalizedData.AllowForwardedTraffic = if ($null -eq $Peering.AllowForwardedTraffic) { $LocalizedData.NotConfigured } elseif ($Peering.AllowForwardedTraffic) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                                        $LocalizedData.AllowGatewayTransit   = if ($null -eq $Peering.AllowGatewayTransit) { $LocalizedData.NotConfigured } elseif ($Peering.AllowGatewayTransit) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                                        $LocalizedData.UseRemoteGateway      = if ($null -eq $Peering.UseRemoteGateway) { $LocalizedData.NotConfigured } elseif ($Peering.UseRemoteGateway) { $LocalizedData.Yes } else { $LocalizedData.No }
                                                     }
                                                     $PeeringInfo += [PSCustomObject]$PeeringObj
                                                 }
@@ -181,11 +170,12 @@ function Get-AbrAzDatabricks {
                                             Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.PrivateEndpointConnections {
                                                 $ConnectionInfo = @()
                                                 foreach ($Connection in $FullWorkspace.PrivateEndpointConnection) {
+                                                    $GroupIds = $Connection.GroupId -join ', '
                                                     $ConnectionObj = [Ordered]@{
                                                         $LocalizedData.Name              = $Connection.Name
-                                                        $LocalizedData.ConnectionStatus  = & $OrNone $Connection.PrivateLinkServiceConnectionStateStatus
-                                                        $LocalizedData.GroupId           = & $OrNone ($Connection.GroupId -join ', ')
-                                                        $LocalizedData.ProvisioningState = & $OrNone $Connection.ProvisioningState
+                                                        $LocalizedData.ConnectionStatus  = if ($Connection.PrivateLinkServiceConnectionStateStatus) { $Connection.PrivateLinkServiceConnectionStateStatus } else { $LocalizedData.None }
+                                                        $LocalizedData.GroupId           = if ($GroupIds) { $GroupIds } else { $LocalizedData.None }
+                                                        $LocalizedData.ProvisioningState = if ($Connection.ProvisioningState) { $Connection.ProvisioningState } else { $LocalizedData.None }
                                                     }
                                                     $ConnectionInfo += [PSCustomObject]$ConnectionObj
                                                 }

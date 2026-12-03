@@ -27,6 +27,7 @@
             "VirtualNetworkGateway",
             "DdosProtectionPlan",
             "VirtualNetwork",
+            "NatGateway",
             "PublicIpAddress",
             "NetworkWatcher",
             "NetworkSecurityGroup",
@@ -86,6 +87,7 @@
         "LogAnalyticsWorkspace": 1,
         "MaintenanceConfiguration": 1,
         "ManagementGroup": 1,
+        "NatGateway": 1,
         "NetAppFiles": 1,
         "NetworkSecurityGroup": 1,
         "NetworkTopology": 1,
@@ -201,6 +203,11 @@
             "ProvisioningState": true,
             "PublicNetworkAccessForIngestion": true,
             "PublicNetworkAccessForQuery": true
+        },
+        "NatGateway": {
+            "ProvisioningState": true,
+            "NoPublicIp": true,
+            "NoSubnet": true
         },
         "NetAppFiles": {
             "PoolCapacity": true,
