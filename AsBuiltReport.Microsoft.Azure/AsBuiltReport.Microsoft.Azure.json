@@ -13,7 +13,7 @@
         "ShowSectionInfo": true,
         "ShowTags": true,
         "TagCoverageLimit": 10,
-        "NvaPublishers": ["fortinet"],
+        "NvaPublishers": [],
         "NvaTag": "",
         "SectionOrder": [
             "ApplicationGateway",
@@ -112,7 +112,7 @@
         "SiteRecovery": 1,
         "StorageAccount": 1,
         "Subscription": 1,
-        "Tenant": 0,
+        "Tenant": 1,
         "UserAssignedManagedIdentity": 1,
         "VirtualMachine": 1,
         "VirtualNetwork": 1,
@@ -121,12 +121,12 @@
     },
     "Diagram": {
         "ManagementGroup": {
-            "Enabled": true,
+            "Enabled": false,
             "Theme": "White",
             "Dpi": 600
         },
         "NetworkTopology": {
-            "Enabled": true,
+            "Enabled": false,
             "Theme": "White",
             "Dpi": 600,
             "Columns": 4

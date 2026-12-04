@@ -63,7 +63,7 @@ The Microsoft Azure As Built Report currently supports reporting for the followi
 * NAT Gateways
 * NetApp Files
 * Network Security Groups
-* Network Topology (hub-spoke diagram)
+* Network Topology (hub-spoke diagram, experimental)
 * Network Virtual Appliances
 * Network Watchers
 * Policies
@@ -334,7 +334,7 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 | Sub-Schema                  | Default Setting | Maximum Setting |
 |-----------------------------|:---------------:|:---------------:|
 | ApplicationGateway          |        1        |        2        |
-| AsrNetworkMapping           |        1        |        1        |
+| AsrNetworkMapping           |        1        |        2        |
 | AsrPolicy                   |        1        |        2        |
 | AsrRecoveryPlan             |        1        |        2        |
 | AutomationAccount           |        1        |        2        |
@@ -352,7 +352,7 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 | Firewall                    |        1        |        3        |
 | FirewallPolicy              |        1        |        4        |
 | IpGroup                     |        1        |        2        |
-| KeyVault                    |        1        |        1        |
+| KeyVault                    |        1        |        2        |
 | LoadBalancer                |        1        |        2        |
 | LogAnalyticsWorkspace       |        1        |        2        |
 | MaintenanceConfiguration    |        1        |        2        |
@@ -367,11 +367,12 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 | Policy > Definitions        |        0        |        1        |
 | Policy > Exemptions         |        1        |        2        |
 | PrivateDnsZone              |        1        |        2        |
+| PrivateEndpoint             |        2        |        2        |
 | PublicIpAddress             |        1        |        2        |
 | RecoveryServicesVault       |        1        |        3        |
 | RoleAssignment > Assignments |       1        |        3        |
 | RoleAssignment > CustomRoles |       1        |        2        |
-| RouteTable                  |        1        |        2        |
+| RouteTable                  |        1        |        3        |
 | SiteRecovery                |        1        |        2        |
 | StorageAccount              |        1        |        2        |
 | Subscription                |        1        |        3        |
@@ -400,15 +401,18 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 ### Diagram
 The **Diagram** schema allows each generated diagram to be independently enabled and configured. Requires the [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) module.
 
+> [!WARNING]
+> The Management Group and Network Topology diagrams are experimental. Their layout, appearance and settings may change in a future release. Both are disabled by default, so set `Diagram.ManagementGroup.Enabled` or `Diagram.NetworkTopology.Enabled` to `true` to try them. An existing report configuration file that has these settings keeps its own values.
+
 | Sub-Schema     | Setting       | Default | Description                                                                                                                                              |
 |----------------|---------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | ManagementGroup.Enabled  | true / false  | false   | Toggle to enable/disable the Management Group hierarchy diagram.                                                                                          |
 | ManagementGroup.Theme    | White / Black | White   | Sets the colour theme for the Management Group diagram.                                                                                                   |
-| ManagementGroup.Dpi      | 72 - 600      | 96      | Sets the raster output resolution (dots per inch) for the Management Group diagram. Requires [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) 1.0.8 or later. |
+| ManagementGroup.Dpi      | 72 - 600      | 600     | Sets the raster output resolution (dots per inch) for the Management Group diagram. Requires [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) 1.0.8 or later. |
 | NetworkTopology.Enabled  | true / false  | false   | Toggle to enable/disable the Network Topology diagram.                                                                                                    |
 | NetworkTopology.Theme    | White / Black | White   | Sets the colour theme for the Network Topology diagram.                                                                                                   |
-| NetworkTopology.Dpi      | 72 - 600      | 96      | Sets the raster output resolution (dots per inch) for the Network Topology diagram. Requires [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) 1.0.8 or later. |
-| NetworkTopology.Columns  | Integer, 1 or higher | 3 | Sets the number of columns used to wrap the spoke grid, keeping the diagram compact when a hub has many spokes.                                          |
+| NetworkTopology.Dpi      | 72 - 600      | 600     | Sets the raster output resolution (dots per inch) for the Network Topology diagram. Requires [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) 1.0.8 or later. |
+| NetworkTopology.Columns  | Integer, 1 or higher | 4 | Sets the number of columns used to wrap the spoke grid, keeping the diagram compact when a hub has many spokes.                                          |
 
 ### Healthcheck
 The **Healthcheck** schema is used to toggle health checks on or off.
