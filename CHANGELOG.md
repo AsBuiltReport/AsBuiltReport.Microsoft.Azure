@@ -1,13 +1,12 @@
 # :arrows_clockwise: Microsoft Azure As Built Report Changelog
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-04
 
 ### Added
-* Add support for Virtual Network hub-spoke topology information and diagrams
+* Add support for Virtual Network hub-spoke topology information and diagrams. The Network Topology diagram is experimental, and its layout and settings may change in a future release
 * Add support for Azure Policy exemptions (`Policy.Exemptions`), including those on resource groups and resources, with a summary table at InfoLevel 1 and per-exemption detail at InfoLevel 2; `ExpiredExemptions` health check highlights exemptions that have expired
 * Add `RoleAssignment` section to report role assignments and custom roles. Users, groups and service principals are never named, so assignments are shown as counts by role, principal type and scope
 * Add a governance summary and tag coverage to `Subscription` at InfoLevel 2, and a list of management locks at a new InfoLevel 3; `TagCoverageLimit` option sets how many tag names are shown, or `*` for all of them
-
 * Add support for Azure Databricks workspaces (`Databricks`), with a summary table at InfoLevel 1, per-workspace network, encryption and security settings at InfoLevel 2, and VNet peerings, private endpoint connections and the access connector at InfoLevel 3; `ProvisioningState`, `PublicNetworkAccess`, `NoPublicIp` and `VNetInjection` health checks highlight failed or less secure workspaces. Creators and identities are never reported
 * Add support for Azure Container Registries (`ContainerRegistry`), with a summary table at InfoLevel 1, per-registry SKU, network access, authentication, encryption and content policy settings at InfoLevel 2, and IP rules, private endpoint connections and geo-replications at InfoLevel 3; `ProvisioningState`, `PublicNetworkAccess`, `AdminUser` and `AnonymousPull` health checks highlight failed or less secure registries. Creators and identities are never reported
 * Add support for Azure NAT Gateways (`NatGateway`), with a summary table at InfoLevel 1, per-gateway SKU, idle timeout, zones and counts of public IP addresses, prefixes and subnets at InfoLevel 2, and the public IP addresses (with their values), prefixes and subnets at InfoLevel 3; `ProvisioningState`, `NoPublicIp` and `NoSubnet` health checks highlight failed or unused gateways
@@ -15,11 +14,14 @@
 
 ### Changed
 * Raise the minimum required versions to AsBuiltReport.Core 1.6.5 and AsBuiltReport.Diagram 1.0.13
+* Change `Options.NvaPublishers` in the report configuration file from `["fortinet"]` to an empty list, so a new configuration file uses the built-in list of Network Virtual Appliance publishers rather than only Fortinet. An existing configuration file keeps its own list
+* Apply the AsBuiltReport brand to the README, with section icons and GitHub alerts for its notes, and update the list of supported resources
 * Replace the lists of one-line `Should have X function` and `InfoLevel/HealthCheck should include X` checks in `AsBuiltReport.Microsoft.Azure.Tests.ps1` with tests that loop over `$SectionFunctionMap` and the settings the code reads, and remove tests that duplicated others or could not fail because of the module
 * Report policy assignments made on management groups once, in the Management Groups section (a table for each group), and show each subscription only a count of the assignments it inherits from each group, rather than repeating them under every subscription. A management group that cannot be read keeps its assignments listed under each subscription
 * Include policy assignments on resource groups and resources in `Policy.Assignments`, as a count at InfoLevel 1, a compact table at InfoLevel 2, and in full at a new InfoLevel 3
 * Show the name of the management group in policy assignment scopes, rather than its full path
 * Extract NVA detection logic shared by `Get-AbrAzNetworkVirtualAppliance` and `Get-AbrAzNetworkTopology` into `Test-AbrAzNvaVm`
+* **Breaking:** Mark the Management Group and Network Topology diagrams as experimental, and disable both by default (`Diagram.ManagementGroup.Enabled` and `Diagram.NetworkTopology.Enabled` are now `false`). The Management Group diagram was enabled by default in 0.3.0, so set `Diagram.ManagementGroup.Enabled` to `true` to keep it. Their layout and settings may change in a future release
 * **Breaking:** Replace global `Options.EnableDiagrams`/`DiagramTheme`/`DiagramDpi`/`DiagramColumnSize` with a per-diagram `Diagram` JSON section (`Diagram.ManagementGroup.*`, `Diagram.NetworkTopology.*`), allowing each diagram to be independently enabled, themed, and sized
 * Replace `PublicIpAddress` column with `Tier` in the Bastion summary table
 * Update `actions/checkout` to v7 and `actions/upload-artifact` to v7 in `Pester.yml`, `DraftRelease.yml`, and `Release.yml` pipelines to run on Node.js 24
@@ -29,6 +31,7 @@
 * Align the "Should have minimal PSScriptAnalyzer warnings" Pester test with `PSScriptAnalyzerSettings.psd1` so it evaluates the same rule set as the PSScriptAnalyzer workflow
 
 ### Fixed
+* Fix the `Tenant` InfoLevel in the report configuration file being 0, so a new configuration file did not report the Tenant section although the README documents the default as 1. An existing configuration file keeps its own value
 * Fix `NetworkVirtualAppliance` being left out of the default section order, so it was only reported when `Options.SectionOrder` was set, and treat it as having resources only in subscriptions with virtual machines
 * Fix Côte d'Ivoire (`CI`) showing as a blank country name in every language, as the country was missing from the language files
 * Fix `Resolve-AbrVNetIdFromSubnetId` returning a wrong ID when the resource group is named `virtualNetworks`, and not finding the virtual network in an ID with different casing
