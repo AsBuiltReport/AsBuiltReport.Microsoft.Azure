@@ -871,6 +871,33 @@ GetAbrAzPolicyAssignment = ConvertFrom-StringData @'
     ResourceAssignmentsHeading = Affectations de groupes de ressources et de ressources
     ParagraphResourceAssignments = Le tableau suivant resume les affectations de strategie sur les groupes de ressources et les ressources de l'abonnement {0}.
     ParagraphResourceAssignmentCount = {0} autre(s) affectation(s) de strategie s'appliquent aux groupes de ressources et aux ressources de l'abonnement {1}. Definissez l'InfoLevel des affectations de strategie sur 2 pour les inclure.
+    InheritedHeading = Attributions de stratégies héritées
+    ParagraphInherited = L'abonnement {0} hérite des attributions de stratégies suivantes de groupes d'administration. Elles sont présentées une seule fois dans la section Groupes d'administration et ne sont pas répétées ici.
+    ManagementGroup = Groupe d'administration
+    Assignments = Attributions
+'@
+
+# Azure Management Group Policy Assignments (Get-AbrAzPolicyManagementGroupAssignment)
+GetAbrAzPolicyManagementGroupAssignment = ConvertFrom-StringData @'
+    Collecting = Collecte des informations des affectations de strategie Azure.
+    Heading = Affectations de strategie
+    TableHeading = Affectation de strategie
+    TableHeadings = Affectations de strategie
+    Name = Nom
+    Description = Description
+    Location = Emplacement
+    Scope = Etendue
+    Type = Type
+    ExcludedScopes = Etendues exclues
+    DefinitionType = Type de definition
+    Policy = Strategie
+    Initiative = Initiative
+    Unknown = Inconnu
+    PolicyEnforcement = Application de la strategie
+    Enforce = Appliquer
+    DoNotEnforce = Ne pas appliquer
+    ParagraphManagementGroup = Les tableaux suivants listent les attributions de stratégies effectuées directement sur chaque groupe d'administration. Chaque abonnement situé sous un groupe d'administration hérite de ces attributions : elles sont donc présentées ici une seule fois et ne sont pas répétées pour chaque abonnement.
+    ManagementGroupError = Impossible de collecter les attributions de stratégies du groupe d'administration {0} : {1}
 '@
 
 # Azure Policy Definitions (Get-AbrAzPolicyDefinition)

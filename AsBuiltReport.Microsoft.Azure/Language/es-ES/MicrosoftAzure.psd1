@@ -871,6 +871,33 @@ GetAbrAzPolicyAssignment = ConvertFrom-StringData @'
     ResourceAssignmentsHeading = Asignaciones de grupos de recursos y recursos
     ParagraphResourceAssignments = La siguiente tabla resume las asignaciones de directivas en grupos de recursos y recursos de la suscripción {0}.
     ParagraphResourceAssignmentCount = Otras {0} asignaciones de directivas se aplican a grupos de recursos y recursos de la suscripción {1}. Establezca el InfoLevel de las asignaciones de directivas en 2 para incluirlas.
+    InheritedHeading = Asignaciones de directivas heredadas
+    ParagraphInherited = La suscripción {0} hereda las siguientes asignaciones de directivas de grupos de administración. Se informan una sola vez en la sección Grupos de administración y no se repiten aquí.
+    ManagementGroup = Grupo de administración
+    Assignments = Asignaciones
+'@
+
+# Azure Management Group Policy Assignments (Get-AbrAzPolicyManagementGroupAssignment)
+GetAbrAzPolicyManagementGroupAssignment = ConvertFrom-StringData @'
+    Collecting = Recopilando información de asignaciones de Azure Policy.
+    Heading = Asignaciones de directivas
+    TableHeading = Asignación de directiva
+    TableHeadings = Asignaciones de directivas
+    Name = Nombre
+    Description = Descripción
+    Location = Ubicación
+    Scope = Ámbito
+    Type = Tipo
+    ExcludedScopes = Ámbitos excluidos
+    DefinitionType = Tipo de definición
+    Policy = Directiva
+    Initiative = Iniciativa
+    Unknown = Desconocido
+    PolicyEnforcement = Aplicación de directiva
+    Enforce = Aplicar
+    DoNotEnforce = No aplicar
+    ParagraphManagementGroup = Las siguientes tablas enumeran las asignaciones de directivas realizadas directamente en cada grupo de administración. Todas las suscripciones de un grupo de administración heredan estas asignaciones, por lo que se informan aquí una sola vez y no se repiten para cada suscripción.
+    ManagementGroupError = No se pudieron recopilar las asignaciones de directivas del grupo de administración {0}: {1}
 '@
 
 # Azure Policy Definitions (Get-AbrAzPolicyDefinition)

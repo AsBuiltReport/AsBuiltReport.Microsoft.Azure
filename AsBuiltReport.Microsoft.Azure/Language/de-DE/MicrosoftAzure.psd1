@@ -871,6 +871,33 @@ GetAbrAzPolicyAssignment = ConvertFrom-StringData @'
     ResourceAssignmentsHeading = Zuweisungen fuer Ressourcengruppen und Ressourcen
     ParagraphResourceAssignments = Die folgende Tabelle fasst die Richtlinienzuweisungen fuer Ressourcengruppen und Ressourcen im Abonnement {0} zusammen.
     ParagraphResourceAssignmentCount = Weitere {0} Richtlinienzuweisung(en) gelten fuer Ressourcengruppen und Ressourcen im Abonnement {1}. Setzen Sie den InfoLevel der Richtlinienzuweisungen auf 2, um sie einzubeziehen.
+    InheritedHeading = Geerbte Richtlinienzuweisungen
+    ParagraphInherited = Das Abonnement {0} erbt die folgenden Richtlinienzuweisungen von Verwaltungsgruppen. Sie werden einmal im Abschnitt Verwaltungsgruppen aufgeführt und hier nicht wiederholt.
+    ManagementGroup = Verwaltungsgruppe
+    Assignments = Zuweisungen
+'@
+
+# Azure Management Group Policy Assignments (Get-AbrAzPolicyManagementGroupAssignment)
+GetAbrAzPolicyManagementGroupAssignment = ConvertFrom-StringData @'
+    Collecting = Azure-Richtlinienzuweisungen werden gesammelt.
+    Heading = Richtlinienzuweisungen
+    TableHeading = Richtlinienzuweisung
+    TableHeadings = Richtlinienzuweisungen
+    Name = Name
+    Description = Beschreibung
+    Location = Standort
+    Scope = Bereich
+    Type = Typ
+    ExcludedScopes = Ausgeschlossene Bereiche
+    DefinitionType = Definitionstyp
+    Policy = Richtlinie
+    Initiative = Initiative
+    Unknown = Unbekannt
+    PolicyEnforcement = Richtliniendurchsetzung
+    Enforce = Erzwingen
+    DoNotEnforce = Nicht erzwingen
+    ParagraphManagementGroup = Die folgenden Tabellen listen die Richtlinienzuweisungen auf, die direkt für jede Verwaltungsgruppe vorgenommen wurden. Jedes Abonnement unterhalb einer Verwaltungsgruppe erbt diese Zuweisungen. Sie werden daher hier einmal aufgeführt und nicht für jedes Abonnement wiederholt.
+    ManagementGroupError = Die Richtlinienzuweisungen der Verwaltungsgruppe {0} konnten nicht erfasst werden: {1}
 '@
 
 # Azure Policy Definitions (Get-AbrAzPolicyDefinition)

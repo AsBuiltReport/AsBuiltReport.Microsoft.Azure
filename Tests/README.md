@@ -132,61 +132,67 @@ Stubs only reflect what we expect Azure to return, so these tests do not replace
    - Validates the content reported at each `Policy.Assignments` InfoLevel
    - Runs in every supported language, to catch labels that break when translated
    - Validates scope and excluded scope names
+   - Validates that assignments inherited from a reported management group are counted rather than listed, and stay listed for a group that was not reported
 
-2. **Invoke-AsBuiltReport.Microsoft.Azure.Tests.ps1**
+2. **Get-AbrAzPolicyManagementGroupAssignment.Tests.ps1**
+   - Validates that management group assignments are reported once per group, keeping only those made directly on the group
+   - Validates that each reported group is recorded for the subscription report, and that a group that cannot be read is not
+   - Runs in every supported language, to catch labels that break when translated
+
+3. **Invoke-AsBuiltReport.Microsoft.Azure.Tests.ps1**
    - Validates which subscriptions are reported for different combinations of enabled sections
    - Validates that `NetworkVirtualAppliance` is reported with the default section order, and only for subscriptions with virtual machines
 
-3. **Get-AbrAzDnsPrivateResolver.Tests.ps1**
+4. **Get-AbrAzDnsPrivateResolver.Tests.ps1**
    - Validates that each resolver reports its own inbound and outbound endpoints, with one row per endpoint
 
-4. **Get-AbrAzSubscription.Tests.ps1**
+5. **Get-AbrAzSubscription.Tests.ps1**
    - Validates the content reported at each `Subscription` InfoLevel, including the governance summary, tag coverage and lock list
    - Validates the `TagCoverageLimit` option, including `*`, missing and invalid values
    - Validates that a subscription that cannot be read shows `--` rather than counts of 0
    - Runs in every supported language, to catch labels that break when translated
 
-5. **Get-AbrAzRoleAssignment.Tests.ps1**
+6. **Get-AbrAzRoleAssignment.Tests.ps1**
    - Validates that no user, group or service principal identity appears anywhere in the output, including warnings
    - Validates the content reported at each `RoleAssignment` InfoLevel
    - Runs in every supported language, to catch labels that break when translated
 
-6. **Get-AbrAzDatabricks.Tests.ps1**
+7. **Get-AbrAzDatabricks.Tests.ps1**
    - Validates the content reported at each `Databricks` InfoLevel, including null optional settings
    - Validates that peerings, private endpoint connections and access connectors stay with their own workspace, including same-named workspaces in different resource groups
    - Validates that creator and principal identities appear nowhere in the output, including warnings
    - Validates the health check highlights, and tags from the Az model's `Tag` property
    - Runs in every supported language, to catch labels that break when translated
 
-7. **Resolve-AbrAzResourceLockMap.Tests.ps1**
+8. **Resolve-AbrAzResourceLockMap.Tests.ps1**
    - Validates that locks are mapped to the resource they are applied to, using the lock's own path as `Get-AzResourceLock` returns it
    - Validates that resource group and subscription locks are not copied to the resources inside them
    - Scans the report functions so none key locks on `$Lock.ResourceId` again
 
-8. **Resolve-AbrAzResourceLockText.Tests.ps1**
+9. **Resolve-AbrAzResourceLockText.Tests.ps1**
    - Validates the Locks column text: locks on the resource, then locks inherited from its resource group and subscription, marked as inherited
    - Validates that locks on other resource groups, subscriptions and sibling resources are not shown
    - Runs in every supported language, to catch labels that break when translated
 
-9. **Get-AbrAzNatGateway.Tests.ps1**
+10. **Get-AbrAzNatGateway.Tests.ps1**
    - Validates the content reported at each `NatGateway` InfoLevel, including gateways with no addresses, prefixes or zones
    - Validates that subnets are matched to a gateway by its ID, including same-named gateways in different resource groups
    - Validates the health check highlights, tags and locks
    - Runs in every supported language, to catch labels that break when translated
 
-10. **Get-AbrAzContainerRegistry.Tests.ps1**
+11. **Get-AbrAzContainerRegistry.Tests.ps1**
     - Validates the content reported at each `ContainerRegistry` InfoLevel, including null optional settings and tags from the Az model's `Tag` property
     - Validates that replications are read for Premium registries only, and stay with their own registry, including same-named registries in different resource groups
     - Validates that creator and identity principals appear nowhere in the output, including warnings
     - Validates the health check highlights and locks
     - Runs in every supported language, to catch labels that break when translated
 
-11. **HelperFunctions.Tests.ps1**
+12. **HelperFunctions.Tests.ps1**
     - Validates the helpers that take an input and return an output: `Convert-DataSize`, `Get-CountryName`, `Resolve-AbrAzPolicyScopeName`, `Resolve-AbrAzRoleScopeName`, `Resolve-AbrVNetIdFromSubnetId`, `Test-AbrAzInfoLevelEnabled` and `Test-AbrAzNvaVm`
     - Needs no stubs, as the helpers make no Azure or PScribo calls. The ones that read `$reportTranslate`, `$LocalizedData` or `$AzSubscriptionLookup` from the caller have them set up in the test
     - Validates that every country code in `Get-CountryName` has a name, and the label text of `Resolve-AbrAzRoleScopeName`, in every supported language
 
-12. **Get-AbrAzRecoveryServicesVault.Tests.ps1**
+13. **Get-AbrAzRecoveryServicesVault.Tests.ps1**
     - Validates the backup policies (InfoLevel 2) and protected items (InfoLevel 3) added to the vault section, including the schedule and retention text and missing optional properties
     - Validates that policies and items stay with their own vault, and that items are read for every workload type and only at InfoLevel 3
     - Validates the `ProtectionState` and `LastBackupStatus` health check highlights

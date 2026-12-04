@@ -37,46 +37,17 @@ function Get-AbrAzPolicyAssignment {
                         $AzInitiativeDefinitions = Get-AzPolicySetDefinition
                         $SubscriptionAssignmentInfo = @()
                         $ResourceAssignmentInfo = @()
+                        # Assignments inherited from a management group that the Management Group section has reported are counted, not listed again
+                        $InheritedAssignmentCount = @{}
                         foreach ($AzPolicyAssignment in $AzPolicyAssignments) {
-                            $AzPolicyDefId = $AzPolicyAssignment.PolicyDefinitionId
-                            $AzPolicyDef = $AzPolicyDefinitions | Where-Object { $_.Id -eq $AzPolicyDefId }
-                            $AzInitiativeDef = $AzInitiativeDefinitions | Where-Object { $_.Id -eq $AzPolicyDefId }
-                            $ExcludedScopes = @($AzPolicyAssignment.NotScope | Where-Object { $_ })
-                            $InObj = [Ordered]@{
-                                $LocalizedData.Name = $AzPolicyAssignment.DisplayName
-                                $LocalizedData.Description = $(if ($AzPolicyAssignment.Description) {
-                                    $AzPolicyAssignment.Description
-                                } else {
-                                    '--'
-                                })
-                                $LocalizedData.Location = $(if ($AzPolicyAssignment.Location) {
-                                    $AzLocationLookup."$($AzPolicyAssignment.Location)"
-                                } else {
-                                    '--'
-                                })
-                                $LocalizedData.Scope = Resolve-AbrAzPolicyScopeName -Scope $AzPolicyAssignment.Scope
-                                $LocalizedData.ExcludedScopes = $(if ($ExcludedScopes) {
-                                    ($ExcludedScopes | ForEach-Object { Resolve-AbrAzPolicyScopeName -Scope $_ }) -join ', '
-                                } else {
-                                    '--'
-                                })
-                                $LocalizedData.DefinitionType = $(if ($AzPolicyDef) {
-                                    $LocalizedData.Policy
-                                } elseif ($AzInitiativeDef) {
-                                    $LocalizedData.Initiative
-                                } else {
-                                    $LocalizedData.Unknown
-                                })
-                                $LocalizedData.PolicyEnforcement = $(if ($AzPolicyAssignment.EnforcementMode -eq 'Default') {
-                                    $LocalizedData.Enforce
-                                } else {
-                                    $LocalizedData.DoNotEnforce
-                                })
-                            }
-                            if ($AzPolicyAssignment.Scope -match '^/subscriptions/[^/]+/resourceGroups/') {
-                                $ResourceAssignmentInfo += [PSCustomObject]$InObj
+                            $AssignmentScope = $AzPolicyAssignment.Scope
+                            if ($AssignmentScope -match '^/subscriptions/[^/]+/resourceGroups/') {
+                                $ResourceAssignmentInfo += Resolve-AbrAzPolicyAssignmentRow -Assignment $AzPolicyAssignment -PolicyDefinition $AzPolicyDefinitions -InitiativeDefinition $AzInitiativeDefinitions
+                            } elseif ($null -ne $PolicyState -and $PolicyState.ReportedManagementGroups.ContainsKey($AssignmentScope.ToLower())) {
+                                $InheritedGroupName = $PolicyState.ReportedManagementGroups[$AssignmentScope.ToLower()]
+                                $InheritedAssignmentCount[$InheritedGroupName] = 1 + [int]$InheritedAssignmentCount[$InheritedGroupName]
                             } else {
-                                $SubscriptionAssignmentInfo += [PSCustomObject]$InObj
+                                $SubscriptionAssignmentInfo += Resolve-AbrAzPolicyAssignmentRow -Assignment $AzPolicyAssignment -PolicyDefinition $AzPolicyDefinitions -InitiativeDefinition $AzInitiativeDefinitions
                             }
                         }
 
@@ -139,6 +110,29 @@ function Get-AbrAzPolicyAssignment {
                             }
                             if ($ResourceAssignmentInfo) {
                                 Paragraph ($LocalizedData.ParagraphResourceAssignmentCount -f @($ResourceAssignmentInfo).Count, $AzSubscription.Name)
+                            }
+                        }
+
+                        if ($InheritedAssignmentCount.Count -gt 0) {
+                            Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.InheritedHeading {
+                                Paragraph ($LocalizedData.ParagraphInherited -f $AzSubscription.Name)
+                                BlankLine
+                                $InheritedInfo = @()
+                                foreach ($InheritedGroup in $InheritedAssignmentCount.Keys) {
+                                    $InheritedInfo += [PSCustomObject]@{
+                                        $LocalizedData.ManagementGroup = $InheritedGroup
+                                        $LocalizedData.Assignments     = $InheritedAssignmentCount[$InheritedGroup]
+                                    }
+                                }
+                                $TableParams = @{
+                                    Name         = "$($LocalizedData.InheritedHeading) - $($AzSubscription.Name)"
+                                    List         = $false
+                                    ColumnWidths = 70, 30
+                                }
+                                if ($Report.ShowTableCaptions) {
+                                    $TableParams['Caption'] = "- $($TableParams.Name)"
+                                }
+                                $InheritedInfo | Sort-Object { $_.($LocalizedData.ManagementGroup) } | Table @TableParams
                             }
                         }
                     }

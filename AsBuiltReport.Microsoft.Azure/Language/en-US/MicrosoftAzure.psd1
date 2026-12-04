@@ -871,6 +871,33 @@ GetAbrAzPolicyAssignment = ConvertFrom-StringData @'
     ResourceAssignmentsHeading = Resource Group and Resource Assignments
     ParagraphResourceAssignments = The following table summarizes the policy assignments on resource groups and resources within the {0} subscription.
     ParagraphResourceAssignmentCount = A further {0} policy assignment(s) apply to resource groups and resources within the {1} subscription. Set the Policy Assignments InfoLevel to 2 to include them.
+    InheritedHeading = Inherited Policy Assignments
+    ParagraphInherited = The {0} subscription inherits the following policy assignments from management groups. They are reported once in the Management Groups section, and are not repeated here.
+    ManagementGroup = Management Group
+    Assignments = Assignments
+'@
+
+# Azure Management Group Policy Assignments (Get-AbrAzPolicyManagementGroupAssignment)
+GetAbrAzPolicyManagementGroupAssignment = ConvertFrom-StringData @'
+    Collecting = Collecting Azure Policy Assignments information.
+    Heading = Policy Assignments
+    TableHeading = Policy Assignment
+    TableHeadings = Policy Assignments
+    Name = Name
+    Description = Description
+    Location = Location
+    Scope = Scope
+    Type = Type
+    ExcludedScopes = Excluded Scopes
+    DefinitionType = Definition Type
+    Policy = Policy
+    Initiative = Initiative
+    Unknown = Unknown
+    PolicyEnforcement = Policy Enforcement
+    Enforce = Enforce
+    DoNotEnforce = Do Not Enforce
+    ParagraphManagementGroup = The following tables list the policy assignments made directly on each management group. Every subscription below a management group inherits these assignments, so they are reported here once and are not repeated for each subscription.
+    ManagementGroupError = Unable to collect the policy assignments of management group {0}: {1}
 '@
 
 # Azure Policy Definitions (Get-AbrAzPolicyDefinition)

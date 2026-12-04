@@ -40,11 +40,13 @@ function Get-AbrAzManagementGroup {
                             }
                         }
                         $OutObj = @()
+                        $AllManagementGroups = @()
                         $MgQueue = [System.Collections.Queue]::new()
                         $MgQueue.Enqueue(@{ MG = $AzRootMG; ParentName = $LocalizedData.None })
                         while ($MgQueue.Count -gt 0) {
                             $MgQueueItem = $MgQueue.Dequeue()
                             $CurrentMG = $MgQueueItem.MG
+                            $AllManagementGroups += $CurrentMG
                             $ParentName = $MgQueueItem.ParentName
                             $ChildGroupCount = ($CurrentMG.Children | Where-Object { $_.Type -like '*managementGroups*' } | Measure-Object).Count
                             $SubscriptionCount = ($CurrentMG.Children | Where-Object { $_.Type -like '*subscriptions*' } | Measure-Object).Count
@@ -71,6 +73,9 @@ function Get-AbrAzManagementGroup {
                             $TableParams['Caption'] = "- $($TableParams.Name)"
                         }
                         $OutObj | Table @TableParams
+
+                        # Policy assignments are inherited by every subscription below, so they are reported here once
+                        Get-AbrAzPolicyManagementGroupAssignment -ManagementGroup $AllManagementGroups
                     }
                 }
             } catch {

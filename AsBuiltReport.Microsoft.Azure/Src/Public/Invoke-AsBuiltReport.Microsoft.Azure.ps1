@@ -274,6 +274,9 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
                     }
                 }
 
+                # Records which management groups have had their policy assignments reported, so subscriptions do not repeat them
+                $PolicyState = @{ ReportedManagementGroups = @{} }
+
                 Section -Style Heading1 $($AzTenant.Name) {
                     Get-AbrAzTenant
                     Get-AbrAzManagementGroup

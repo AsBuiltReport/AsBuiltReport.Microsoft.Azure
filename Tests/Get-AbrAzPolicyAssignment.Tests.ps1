@@ -13,6 +13,7 @@ BeforeAll {
     $script:LanguagePath = Join-Path -Path $ModulePath -ChildPath 'Language'
     . (Join-Path -Path $ModulePath -ChildPath 'Src/Private/Report/Get-AbrAzPolicyAssignment.ps1')
     . (Join-Path -Path $ModulePath -ChildPath 'Src/Private/Report/Resolve-AbrAzPolicyScopeName.ps1')
+    . (Join-Path -Path $ModulePath -ChildPath 'Src/Private/Report/Resolve-AbrAzPolicyAssignmentRow.ps1')
 
     $script:SubscriptionId = '11111111-1111-1111-1111-111111111111'
     $script:DefinitionId = '/providers/Microsoft.Authorization/policyDefinitions/definition'
@@ -69,7 +70,7 @@ BeforeAll {
     function Get-AzPolicySetDefinition { }
 
     function Invoke-Assignment {
-        param ([int] $Level, [string] $Culture = 'en-US')
+        param ([int] $Level, [string] $Culture = 'en-US', $PolicyState = $null)
         $script:Headings = @()
         $script:Paragraphs = @()
         $script:TableRows = @()
@@ -190,5 +191,81 @@ Describe 'Get-AbrAzPolicyAssignment' {
             Invoke-Assignment -Level 2
             $script:TableRows[0].Row.($script:Text.Scope) | Should -Be '22222222-2222-2222-2222-222222222222'
         }
+    }
+}
+
+# Assignments inherited from a management group are reported once in the Management Group section
+# (Get-AbrAzPolicyManagementGroupAssignment), and counted under each subscription. $PolicyState holds the
+# management groups that section reported, so a group it could not read keeps its assignments listed here.
+Describe 'Get-AbrAzPolicyAssignment inherited from management groups' {
+    BeforeEach {
+        $script:ParentScope = '/providers/Microsoft.Management/managementGroups/mg-parent'
+        $script:Assignments = @(
+            New-TestAssignment 'Own subscription' $script:SubscriptionScope
+            New-TestAssignment 'Root one' $script:ManagementGroupScope
+            New-TestAssignment 'Root two' $script:ManagementGroupScope
+            New-TestAssignment 'Parent one' $script:ParentScope
+            New-TestAssignment 'On resource group' $script:ResourceGroupScope
+        )
+        $script:ReportedGroups = @{ $script:ManagementGroupScope.ToLower() = 'Root Group'; $script:ParentScope.ToLower() = 'Parent Group' }
+    }
+
+    It 'Leaves reported management group assignments out of the subscription table' {
+        Invoke-Assignment -Level 1 -PolicyState @{ ReportedManagementGroups = $script:ReportedGroups }
+        $Rows = @(($script:TableRows | Where-Object { $_.Table -eq "$($script:Text.TableHeadings) - Sub-Connectivity" }).Row)
+        $Rows.Count | Should -Be 1
+        $Rows[0].($script:Text.Name) | Should -Be 'Own subscription'
+    }
+
+    It 'Counts the inherited assignments by management group' {
+        Invoke-Assignment -Level 1 -PolicyState @{ ReportedManagementGroups = $script:ReportedGroups }
+        $Rows = @(($script:TableRows | Where-Object { $_.Table -eq "$($script:Text.InheritedHeading) - Sub-Connectivity" }).Row)
+        $Rows.Count | Should -Be 2
+        $Rows[0].($script:Text.ManagementGroup) | Should -Be 'Parent Group'
+        $Rows[0].($script:Text.Assignments) | Should -Be 1
+        $Rows[1].($script:Text.ManagementGroup) | Should -Be 'Root Group'
+        $Rows[1].($script:Text.Assignments) | Should -Be 2
+    }
+
+    It 'Leaves them out of the per-assignment detail at InfoLevel 2 and 3' -ForEach @(2, 3) {
+        Invoke-Assignment -Level $_ -PolicyState @{ ReportedManagementGroups = $script:ReportedGroups }
+        $script:Headings | Should -Not -Contain 'Root one'
+        $script:Headings | Should -Not -Contain 'Parent one'
+        $script:Headings | Should -Contain 'Own subscription'
+        $script:TableRows.Table | Should -Contain "$($script:Text.InheritedHeading) - Sub-Connectivity"
+    }
+
+    # A group the Management Group section could not read must not disappear from the report
+    It 'Keeps listing the assignments of a management group that was not reported' {
+        Invoke-Assignment -Level 1 -PolicyState @{ ReportedManagementGroups = @{ $script:ManagementGroupScope.ToLower() = 'Root Group' } }
+        $Names = @(($script:TableRows | Where-Object { $_.Table -eq "$($script:Text.TableHeadings) - Sub-Connectivity" }).Row).ForEach({ $_.($script:Text.Name) })
+        $Names | Should -Contain 'Parent one'
+        $Names | Should -Not -Contain 'Root one'
+        $Inherited = @(($script:TableRows | Where-Object { $_.Table -eq "$($script:Text.InheritedHeading) - Sub-Connectivity" }).Row)
+        $Inherited.Count | Should -Be 1
+    }
+
+    It 'Lists everything under the subscription when no management group was reported' {
+        Invoke-Assignment -Level 1 -PolicyState @{ ReportedManagementGroups = @{} }
+        @(($script:TableRows | Where-Object { $_.Table -eq "$($script:Text.TableHeadings) - Sub-Connectivity" }).Row).Count | Should -Be 4
+        $script:TableRows.Table | Should -Not -Contain "$($script:Text.InheritedHeading) - Sub-Connectivity"
+    }
+
+    It 'Matches the management group scope regardless of case' {
+        $script:Assignments = @(New-TestAssignment 'Root one' '/providers/Microsoft.Management/managementGroups/MG-Root')
+        Invoke-Assignment -Level 1 -PolicyState @{ ReportedManagementGroups = $script:ReportedGroups }
+        $script:TableRows.Table | Should -Contain "$($script:Text.InheritedHeading) - Sub-Connectivity"
+    }
+
+    It 'Still counts assignments on resource groups' {
+        Invoke-Assignment -Level 1 -PolicyState @{ ReportedManagementGroups = $script:ReportedGroups }
+        $script:Paragraphs | Should -Contain ($script:Text.ParagraphResourceAssignmentCount -f 1, 'Sub-Connectivity')
+    }
+
+    It 'Reports the inherited heading in <_>' -ForEach @('de-DE', 'en-GB', 'en-US', 'es-ES', 'fr-FR') {
+        Invoke-Assignment -Level 1 -Culture $_ -PolicyState @{ ReportedManagementGroups = $script:ReportedGroups }
+        $Row = (($script:TableRows | Where-Object { $_.Table -eq "$($script:Text.InheritedHeading) - Sub-Connectivity" }).Row)[0]
+        $Row.($script:Text.Assignments) | Should -BeGreaterThan 0
+        $script:Paragraphs | Should -Contain ($script:Text.ParagraphInherited -f 'Sub-Connectivity')
     }
 }
