@@ -16,6 +16,7 @@
 ### Changed
 * Raise the minimum required versions to AsBuiltReport.Core 1.6.5 and AsBuiltReport.Diagram 1.0.13
 * Replace the lists of one-line `Should have X function` and `InfoLevel/HealthCheck should include X` checks in `AsBuiltReport.Microsoft.Azure.Tests.ps1` with tests that loop over `$SectionFunctionMap` and the settings the code reads, and remove tests that duplicated others or could not fail because of the module
+* Report policy assignments made on management groups once, in the Management Groups section (a table for each group), and show each subscription only a count of the assignments it inherits from each group, rather than repeating them under every subscription. A management group that cannot be read keeps its assignments listed under each subscription
 * Include policy assignments on resource groups and resources in `Policy.Assignments`, as a count at InfoLevel 1, a compact table at InfoLevel 2, and in full at a new InfoLevel 3
 * Show the name of the management group in policy assignment scopes, rather than its full path
 * Extract NVA detection logic shared by `Get-AbrAzNetworkVirtualAppliance` and `Get-AbrAzNetworkTopology` into `Test-AbrAzNvaVm`
