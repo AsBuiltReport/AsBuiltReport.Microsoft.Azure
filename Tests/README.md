@@ -8,12 +8,12 @@ Before running the tests, ensure you have the following installed:
 
 - **PowerShell 5.1** or later (PowerShell 7+ recommended)
 - **Pester 5.0** or later
-- **AsBuiltReport.Core** module (version 1.5.0 or later)
+- **AsBuiltReport.Core** module (version 1.6.5 or later)
 
 ### Installing Pester
 
 ```powershell
-# Install Pester 5.x
+# Install the latest Pester, version 5.0 or later
 Install-Module -Name Pester -MinimumVersion 5.0.0 -Force -SkipPublisherCheck
 ```
 
@@ -76,7 +76,7 @@ The test suite is organized into the following sections:
 
 3. **Public Functions**
    - Confirms exported functions are accessible
-   - Validates function count
+   - Validates that the manifest exports only `Invoke-AsBuiltReport.Microsoft.Azure`
 
 4. **Function Parameter Validation**
    - Checks required parameters
@@ -89,14 +89,16 @@ The test suite is organized into the following sections:
    - Checks for related links
 
 6. **Private Functions**
-   - Validates naming conventions
-   - Checks for required Azure resource functions
-   - Confirms newly added functions (e.g., LogAnalyticsWorkspace)
+   - Checks that every section in `$SectionFunctionMap` has its function
+   - Checks that every module function the code calls is defined, which covers the helpers
 
 7. **JSON Configuration**
    - Validates JSON structure
    - Checks for required sections (Report, Options, Filter, InfoLevel, HealthCheck)
-   - Verifies resource-specific configurations
+   - Checks that every section the code can report is in `SectionOrder` and `InfoLevel`
+   - Checks that every `InfoLevel` and `HealthCheck` setting the code reads is in the configuration, and that every `HealthCheck` setting in the configuration is read by the code
+
+   These checks loop over what the code declares, so a new report section is covered without adding a test. They stop at the configuration: they do not show that a section works.
 
 ### Module File Syntax and Quality
 
@@ -119,6 +121,87 @@ The test suite is organized into the following sections:
    - Ensures comment-based help in public functions
    - Validates CmdletBinding attributes
    - Confirms try/catch error handling in private functions
+
+### Behaviour Tests
+
+These tests run report functions against stubbed PScribo and Az commands, so they need no Azure connection. Stubs are simple functions that return test data. They are used rather than Pester's `Mock` because `Mock` needs the command to exist, and the Az modules are not installed in CI.
+
+Stubs only reflect what we expect Azure to return, so these tests do not replace a run against a live tenant. Each test file starts with a comment explaining what it covers.
+
+1. **Get-AbrAzPolicyAssignment.Tests.ps1**
+   - Validates the content reported at each `Policy.Assignments` InfoLevel
+   - Runs in every supported language, to catch labels that break when translated
+   - Validates scope and excluded scope names
+   - Validates that assignments inherited from a reported management group are counted rather than listed, and stay listed for a group that was not reported
+
+2. **Get-AbrAzPolicyManagementGroupAssignment.Tests.ps1**
+   - Validates that management group assignments are reported once per group, keeping only those made directly on the group
+   - Validates that each reported group is recorded for the subscription report, and that a group that cannot be read is not
+   - Runs in every supported language, to catch labels that break when translated
+
+3. **Invoke-AsBuiltReport.Microsoft.Azure.Tests.ps1**
+   - Validates which subscriptions are reported for different combinations of enabled sections
+   - Validates that `NetworkVirtualAppliance` is reported with the default section order, and only for subscriptions with virtual machines
+
+4. **Get-AbrAzDnsPrivateResolver.Tests.ps1**
+   - Validates that each resolver reports its own inbound and outbound endpoints, with one row per endpoint
+
+5. **Get-AbrAzSubscription.Tests.ps1**
+   - Validates the content reported at each `Subscription` InfoLevel, including the governance summary, tag coverage and lock list
+   - Validates the `TagCoverageLimit` option, including `*`, missing and invalid values
+   - Validates that a subscription that cannot be read shows `--` rather than counts of 0
+   - Runs in every supported language, to catch labels that break when translated
+
+6. **Get-AbrAzRoleAssignment.Tests.ps1**
+   - Validates that no user, group or service principal identity appears anywhere in the output, including warnings
+   - Validates the content reported at each `RoleAssignment` InfoLevel
+   - Runs in every supported language, to catch labels that break when translated
+
+7. **Get-AbrAzDatabricks.Tests.ps1**
+   - Validates the content reported at each `Databricks` InfoLevel, including null optional settings
+   - Validates that peerings, private endpoint connections and access connectors stay with their own workspace, including same-named workspaces in different resource groups
+   - Validates that creator and principal identities appear nowhere in the output, including warnings
+   - Validates the health check highlights, and tags from the Az model's `Tag` property
+   - Runs in every supported language, to catch labels that break when translated
+
+8. **Resolve-AbrAzResourceLockMap.Tests.ps1**
+   - Validates that locks are mapped to the resource they are applied to, using the lock's own path as `Get-AzResourceLock` returns it
+   - Validates that resource group and subscription locks are not copied to the resources inside them
+   - Scans the report functions so none key locks on `$Lock.ResourceId` again
+
+9. **Resolve-AbrAzResourceLockText.Tests.ps1**
+   - Validates the Locks column text: locks on the resource, then locks inherited from its resource group and subscription, marked as inherited
+   - Validates that locks on other resource groups, subscriptions and sibling resources are not shown
+   - Runs in every supported language, to catch labels that break when translated
+
+10. **Get-AbrAzNatGateway.Tests.ps1**
+   - Validates the content reported at each `NatGateway` InfoLevel, including gateways with no addresses, prefixes or zones
+   - Validates that subnets are matched to a gateway by its ID, including same-named gateways in different resource groups
+   - Validates the health check highlights, tags and locks
+   - Runs in every supported language, to catch labels that break when translated
+
+11. **Get-AbrAzContainerRegistry.Tests.ps1**
+    - Validates the content reported at each `ContainerRegistry` InfoLevel, including null optional settings and tags from the Az model's `Tag` property
+    - Validates that replications are read for Premium registries only, and stay with their own registry, including same-named registries in different resource groups
+    - Validates that creator and identity principals appear nowhere in the output, including warnings
+    - Validates the health check highlights and locks
+    - Runs in every supported language, to catch labels that break when translated
+
+12. **HelperFunctions.Tests.ps1**
+    - Validates the helpers that take an input and return an output: `Convert-DataSize`, `Get-CountryName`, `Resolve-AbrAzPolicyScopeName`, `Resolve-AbrAzRoleScopeName`, `Resolve-AbrVNetIdFromSubnetId`, `Test-AbrAzInfoLevelEnabled` and `Test-AbrAzNvaVm`
+    - Needs no stubs, as the helpers make no Azure or PScribo calls. The ones that read `$reportTranslate`, `$LocalizedData` or `$AzSubscriptionLookup` from the caller have them set up in the test
+    - Validates that every country code in `Get-CountryName` has a name, and the label text of `Resolve-AbrAzRoleScopeName`, in every supported language
+
+13. **Get-AbrAzRecoveryServicesVault.Tests.ps1**
+    - Validates the backup policies (InfoLevel 2) and protected items (InfoLevel 3) added to the vault section, including the schedule and retention text and missing optional properties
+    - Validates that policies and items stay with their own vault, and that items are read for every workload type and only at InfoLevel 3
+    - Validates the `ProtectionState` and `LastBackupStatus` health check highlights
+    - Runs in every supported language, to catch labels that break when translated
+
+### Code Scans
+
+1. **TranslatedReportRows.Tests.ps1**
+   - Scans all report functions for hardcoded property names read from translated table rows, such as `$Row.Name`, which only exist in some languages
 
 ## Continuous Integration
 
@@ -148,7 +231,7 @@ jobs:
 
       - name: Install AsBuiltReport.Core
         shell: pwsh
-        run: Install-Module -Name AsBuiltReport.Core -MinimumVersion 1.5.0 -Force
+        run: Install-Module -Name AsBuiltReport.Core -MinimumVersion 1.6.5 -Force
 
       - name: Run Pester Tests
         shell: pwsh
@@ -216,7 +299,7 @@ If syntax tests fail:
 
 When adding new features or functions to the module:
 
-1. **Add your new Get-AbrAz* function** to `Src/Private/`
+1. **Add your new Get-AbrAz* function** to `Src/Private/Report/`
 2. **Add localization strings** to `Language/en-US/MicrosoftAzure.psd1`
    - Create a new section named after your function (e.g., `GetAbrAzLogAnalyticsWorkspace`)
    - Add all required properties (InfoLevel, Collecting, Heading, Name, ResourceGroup, Location, etc.)

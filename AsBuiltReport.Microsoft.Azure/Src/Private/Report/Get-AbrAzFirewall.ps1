@@ -34,13 +34,8 @@ function Get-AbrAzFirewall {
                             Paragraph $LocalizedData.SectionInfo
                             BlankLine
                         }
-                        $LockMap = @{}
                         $AllLocks = Get-AzResourceLock -ErrorAction SilentlyContinue
-                        foreach ($Lock in $AllLocks) {
-                            $Key = $Lock.ResourceId.ToLower()
-                            if (-not $LockMap.ContainsKey($Key)) { $LockMap[$Key] = @() }
-                            $LockMap[$Key] += $Lock
-                        }
+                        $LockMap = Resolve-AbrAzResourceLockMap -Lock $AllLocks
 
                         $AzFirewallInfo = @()
                         foreach ($AzFirewall in $AzFirewalls) {
@@ -82,11 +77,7 @@ function Get-AbrAzFirewall {
                                 $InObj[$LocalizedData.ApplicationRuleCollections] = $AzFirewall.ApplicationRuleCollections.Count
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzFirewall.Id.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzFirewall.Id -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ([string]::IsNullOrEmpty($AzFirewall.Tag)) {
@@ -107,9 +98,10 @@ function Get-AbrAzFirewall {
                         if ($InfoLevel.Firewall -ge 2) {
                             Paragraph ($LocalizedData.ParagraphDetail -f $AzSubscription.Name)
                             foreach ($AzFirewall in $AzFirewallInfo) {
-                                Section -Style NOTOCHeading5 -ExcludeFromTOC $AzFirewall.Name {
+                                $AzFirewallName = $AzFirewall.($LocalizedData.Name)
+                                Section -Style NOTOCHeading5 -ExcludeFromTOC $AzFirewallName {
                                     $TableParams = @{
-                                        Name = "$($LocalizedData.TableHeading) - $($AzFirewall.Name)"
+                                        Name = "$($LocalizedData.TableHeading) - $AzFirewallName"
                                         List = $true
                                         ColumnWidths = 40, 60
                                     }
@@ -119,10 +111,10 @@ function Get-AbrAzFirewall {
                                     $AzFirewall | Table @TableParams
 
                                     # Get NAT Collection Rules
-                                    Get-AbrAzFirewallNatRule -Name $AzFirewall.Name
+                                    Get-AbrAzFirewallNatRule -Name $AzFirewallName
 
                                     # Get Network Collection Rules
-                                    Get-AbrAzFirewallNetworkRule -Name $AzFirewall.Name
+                                    Get-AbrAzFirewallNetworkRule -Name $AzFirewallName
                                 }
                             }
                         } else {

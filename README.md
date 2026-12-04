@@ -1,15 +1,15 @@
 <!-- ********** DO NOT EDIT THESE LINKS ********** -->
 <p align="center">
-    <a href="https://www.asbuiltreport.com/" alt="AsBuiltReport"></a>
-            <img src='https://github.com/AsBuiltReport.png' width="8%" height="8%" /></a>
+    <a href="https://www.asbuiltreport.com/">
+        <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/repo-banners/AsBuiltReport.Microsoft.Azure.png" alt="AsBuiltReport.Microsoft.Azure" width="880"></a>
 </p>
 <p align="center">
     <a href="https://www.powershellgallery.com/packages/AsBuiltReport.Microsoft.Azure/" alt="PowerShell Gallery Version">
-        <img src="https://img.shields.io/powershellgallery/v/AsBuiltReport.Microsoft.Azure.svg" /></a>
+        <img src="https://img.shields.io/powershellgallery/v/AsBuiltReport.Microsoft.Azure.svg?color=1F5FD0" /></a>
     <a href="https://www.powershellgallery.com/packages/AsBuiltReport.Microsoft.Azure/" alt="PS Gallery Downloads">
-        <img src="https://img.shields.io/powershellgallery/dt/AsBuiltReport.Microsoft.Azure.svg" /></a>
+        <img src="https://img.shields.io/powershellgallery/dt/AsBuiltReport.Microsoft.Azure.svg?color=012456" /></a>
     <a href="https://www.powershellgallery.com/packages/AsBuiltReport.Microsoft.Azure/" alt="PS Platform">
-        <img src="https://img.shields.io/powershellgallery/p/AsBuiltReport.Microsoft.Azure.svg" /></a>
+        <img src="https://img.shields.io/powershellgallery/p/AsBuiltReport.Microsoft.Azure.svg?color=FFD02B" /></a>
 </p>
 <p align="center">
     <a href="https://github.com/AsBuiltReport/AsBuiltReport.Microsoft.Azure/graphs/commit-activity" alt="GitHub Last Commit">
@@ -17,7 +17,7 @@
     <a href="https://raw.githubusercontent.com/AsBuiltReport/AsBuiltReport.Microsoft.Azure/master/LICENSE" alt="GitHub License">
         <img src="https://img.shields.io/github/license/AsBuiltReport/AsBuiltReport.Microsoft.Azure.svg" /></a>
     <a href="https://github.com/AsBuiltReport/AsBuiltReport.Microsoft.Azure/graphs/contributors" alt="GitHub Contributors">
-        <img src="https://img.shields.io/github/contributors/AsBuiltReport/AsBuiltReport.Microsoft.Azure.svg"/></a>
+        <img src="https://img.shields.io/github/contributors/AsBuiltReport/AsBuiltReport.Microsoft.Azure.svg?color=012456"/></a>
 </p>
 <p align="center">
     <a href="https://codecov.io/gh/AsBuiltReport/AsBuiltReport.Microsoft.Azure" >
@@ -26,17 +26,11 @@
     <a href="https://github.com/AsBuiltReport/AsBuiltReport.Microsoft.Azure/actions/workflows/Pester.yml" alt="Pester Tests">
         <img src="https://github.com/AsBuiltReport/AsBuiltReport.Microsoft.Azure/workflows/Pester%20Tests/badge.svg" /></a>
 </p>
-<p align="center">
-    <a href="https://twitter.com/AsBuiltReport" alt="Twitter">
-            <img src="https://img.shields.io/twitter/follow/AsBuiltReport.svg?style=social"/></a>
-</p>
 
 <p align="center">
     <a href='https://ko-fi.com/B0B7DDGZ7' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://ko-fi.com/img/githubbutton_sm.svg' border='0' alt='Want to keep alive this project? Support me on Ko-fi' /></a>
 </p>
 <!-- ********** DO NOT EDIT THESE LINKS ********** -->
-
-# Microsoft Azure As Built Report
 
 Microsoft Azure As Built Report is a PowerShell module which works in conjunction with [AsBuiltReport.Core](https://github.com/AsBuiltReport/AsBuiltReport.Core).
 
@@ -50,7 +44,9 @@ The Microsoft Azure As Built Report currently supports reporting for the followi
 * Automation Accounts
 * Availability Sets
 * Bastion Hosts
+* Container Registries
 * Data Collection Rules
+* Databricks Workspaces
 * DDoS Protection Plans
 * Desktop Virtualization
 * Diagnostic Settings
@@ -64,7 +60,10 @@ The Microsoft Azure As Built Report currently supports reporting for the followi
 * Log Analytics Workspaces
 * Maintenance Configurations
 * Management Groups
+* NAT Gateways
 * NetApp Files
+* Network Security Groups
+* Network Topology (hub-spoke diagram, experimental)
 * Network Virtual Appliances
 * Network Watchers
 * Policies
@@ -72,7 +71,10 @@ The Microsoft Azure As Built Report currently supports reporting for the followi
 * Private DNS Zones
 * Private Endpoints
 * Public IP Addresses
+* Recovery Services Vaults
+* Role Assignments and Custom Roles
 * Route Tables
+* Site Recovery
 * Storage Accounts
 * Subscriptions
 * Tenants
@@ -82,7 +84,7 @@ The Microsoft Azure As Built Report currently supports reporting for the followi
 * Virtual Network Gateways
 * Virtual Networks
 
-# :beginner: Getting Started
+# <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/getting-started.svg" alt="" width="28" height="28" align="top"> Getting Started
 Below are the instructions on how to install, configure and generate a Microsoft Azure As Built report.
 
 ### PowerShell
@@ -93,7 +95,7 @@ This report is compatible with the following PowerShell versions;
 |:----------------------:|:------------------:|
 |   :white_check_mark:   | :white_check_mark: |
 
-## 🌐 Language Support
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/language-support.svg" alt="" width="24" height="24" align="top"> Language Support
 <!-- ********** Update supported languages ********** -->
 The Microsoft Azure As Built Report supports the following languages;
 
@@ -105,14 +107,14 @@ The Microsoft Azure As Built Report supports the following languages;
 | German       | de-DE           |
 | Spanish      | es-ES           |
 
-## :wrench: System Requirements
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/system-requirements.svg" alt="" width="24" height="24" align="top"> System Requirements
 <!-- ********** Update system requirements ********** -->
 PowerShell 5.1 or PowerShell 7, and the following PowerShell modules are required for generating a Microsoft Azure As Built Report.
 
 - [Microsoft Azure PowerShell Module](https://docs.microsoft.com/en-us/powershell/azure)
 - [AsBuiltReport.Microsoft.Azure Module](https://www.powershellgallery.com/packages/AsBuiltReport.Microsoft.Azure/)
 
-### :closed_lock_with_key: Required Privileges
+### <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/required-privileges.svg" alt="" width="20" height="20" align="top"> Required Privileges
 <!-- ********** Define required privileges ********** -->
 <!-- ********** Try to follow best practices to define least privileges ********** -->
 
@@ -122,7 +124,10 @@ The least privileged roles required to generate a Microsoft Azure As Built Repor
 * Reader
 * Backup Reader
 
-## :key: Authentication Methods
+> [!NOTE]
+> The `RoleAssignment` section shows the type of each principal, which Azure can only return if the account can read the directory. Without this access, for example without the `Directory Readers` role, principals are counted as `Other` and a warning is logged.
+
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/authentication.svg" alt="" width="24" height="24" align="top"> Authentication Methods
 
 The Microsoft Azure As Built Report supports the following authentication methods to connect to Azure tenants. Choose the method that best suits your environment and security requirements.
 
@@ -207,7 +212,7 @@ New-AsBuiltReport -Report Microsoft.Azure -Target $TenantId `
     -Format HTML -OutputFolderPath 'C:\Reports'
 ```
 
-## :package: Module Installation
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/module-installation.svg" alt="" width="24" height="24" align="top"> Module Installation
 
 ### PowerShell
 <!-- ********** Add installation for any additional PowerShell module(s) ********** -->
@@ -238,9 +243,10 @@ If you are unable to use the PowerShell Gallery, you can still install the modul
     ```
 5. Close and reopen the PowerShell terminal window.
 
-_Note: You are not limited to installing the module to those example paths, you can add a new entry to the environment variable PSModulePath if you want to use another path._
+> [!NOTE]
+> You are not limited to installing the module to those example paths, you can add a new entry to the environment variable PSModulePath if you want to use another path.
 
-## :pencil2: Configuration
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/configuration.svg" alt="" width="24" height="24" align="top"> Configuration
 
 The Microsoft Azure As Built Report utilises a JSON file to allow configuration of report information, options, detail and healthchecks.
 
@@ -279,13 +285,14 @@ The **Options** schema allows certain options within the report to be toggled on
 | Sub-Schema      | Setting                       | Default       | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 |-----------------|-------------------------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | ShowSectionInfo | true / false                  | true          | Toggle to enable/disable information relating to Azure resources within each section.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ShowTags        | true / false                  | true          | Toggle to enable/disable the display of Azure resource tags. <br><br> _**Note:** Reporting of tags is not currently available on all Azure resources. Tags will only be displayed for Azure resources when the relevant section [InfoLevel](#infolevel) is configured to 2 or higher._                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| EnableDiagrams  | true / false                  | true          | Toggle to enable/disable diagram generation. Requires the [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) module.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| DiagramTheme    | White / Black                 | White         | Sets the colour theme for generated diagrams.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| DiagramDpi      | 72 - 600                      | 600           | Sets the raster output resolution (dots per inch) for generated diagrams. Higher values increase image sharpness without changing the printed size on the page. Requires [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) 1.0.8 or later.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ShowTags        | true / false                  | true          | Toggle to enable/disable the display of Azure resource tags.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| TagCoverageLimit | Whole number above 0, or `"*"` | 10 | Sets how many of the most used tag names are shown in the `Subscription` tag coverage table, which is reported when the `Subscription` [InfoLevel](#infolevel) is configured to 2 or higher. Use `"*"` to show all tag names. Omit the setting to use the default.  |
 | NvaPublishers   | Array of Marketplace publisher ID strings | Built-in list of 10 vendors | Overrides the list of Azure Marketplace VM image publisher IDs used to identify Network Virtual Appliances (NVAs). Omit or provide an empty array to use the default list: `paloaltonetworks`, `fortinet`, `cisco`, `checkpoint`, `f5-networks`, `barracudanetworks`, `sonicwall-inc`, `juniper-networks`, `viptela`, `riverbed`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | NvaTag          | `key` or `key=value`          | (none)        | Identifies additional NVAs by resource tag as a fallback to Marketplace publisher detection. Specifying `key` alone matches any VM with that tag present; specifying `key=value` requires an exact value match.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| SectionOrder    | Array of section name strings | Default order | Controls the order in which per-subscription resource sections appear in the report. Omit the setting or provide an empty array to use the default order. Any section name omitted from the array will not be rendered, regardless of its [InfoLevel](#infolevel) setting. Valid section names: `ApplicationGateway`, `AsrNetworkMapping`, `AsrPolicy`, `AsrRecoveryPlan`, `AutomationAccount`, `AvailabilitySet`, `Bastion`, `DataCollectionRule`, `DdosProtectionPlan`, `DesktopVirtualization`, `DiagnosticSetting`, `DnsForwardingRuleset`, `DnsPrivateResolver`, `ExpressRoute`, `Firewall`, `FirewallPolicy`, `IpGroup`, `KeyVault`, `LoadBalancer`, `LogAnalyticsWorkspace`, `MaintenanceConfiguration`, `NetAppFiles`, `NetworkSecurityGroup`, `NetworkVirtualAppliance`, `NetworkWatcher`, `Policy`, `PrivateDnsZone`, `PrivateEndpoint`, `PublicIpAddress`, `RecoveryServicesVault`, `RouteTable`, `SiteRecovery`, `StorageAccount`, `UserAssignedManagedIdentity`, `VirtualMachine`, `VirtualNetwork`, `VirtualNetworkGateway`, `VmScaleSet`. |
+| SectionOrder    | Array of section name strings | Default order | Controls the order in which per-subscription resource sections appear in the report. Omit the setting or provide an empty array to use the default order. Any section name omitted from the array will not be rendered, regardless of its [InfoLevel](#infolevel) setting. Valid section names: `ApplicationGateway`, `AsrNetworkMapping`, `AsrPolicy`, `AsrRecoveryPlan`, `AutomationAccount`, `AvailabilitySet`, `Bastion`, `ContainerRegistry`, `DataCollectionRule`, `Databricks`, `DdosProtectionPlan`, `DesktopVirtualization`, `DiagnosticSetting`, `DnsForwardingRuleset`, `DnsPrivateResolver`, `ExpressRoute`, `Firewall`, `FirewallPolicy`, `IpGroup`, `KeyVault`, `LoadBalancer`, `LogAnalyticsWorkspace`, `MaintenanceConfiguration`, `NatGateway`, `NetAppFiles`, `NetworkSecurityGroup`, `NetworkVirtualAppliance`, `NetworkWatcher`, `Policy`, `PrivateDnsZone`, `PrivateEndpoint`, `PublicIpAddress`, `RecoveryServicesVault`, `RoleAssignment`, `RouteTable`, `SiteRecovery`, `StorageAccount`, `UserAssignedManagedIdentity`, `VirtualMachine`, `VirtualNetwork`, `VirtualNetworkGateway`, `VmScaleSet`. |
+
+> [!NOTE]
+> Reporting of tags is not currently available on all Azure resources. Tags will only be displayed for Azure resources when the relevant section [InfoLevel](#infolevel) is configured to 2 or higher.
 
 ### Filter
 The **Filter** schema allows report content to be filtered to specific Azure subscriptions within a tenant.
@@ -327,13 +334,15 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 | Sub-Schema                  | Default Setting | Maximum Setting |
 |-----------------------------|:---------------:|:---------------:|
 | ApplicationGateway          |        1        |        2        |
-| AsrNetworkMapping           |        1        |        1        |
+| AsrNetworkMapping           |        1        |        2        |
 | AsrPolicy                   |        1        |        2        |
 | AsrRecoveryPlan             |        1        |        2        |
 | AutomationAccount           |        1        |        2        |
 | AvailabilitySet             |        1        |        1        |
 | Bastion                     |        1        |        2        |
+| ContainerRegistry           |        1        |        3        |
 | DataCollectionRule          |        1        |        2        |
+| Databricks                  |        1        |        3        |
 | DdosProtectionPlan          |        1        |        2        |
 | DesktopVirtualization       |        1        |        4        |
 | DiagnosticSetting           |        1        |        2        |
@@ -343,30 +352,67 @@ The table below outlines the default and maximum **InfoLevel** settings for each
 | Firewall                    |        1        |        3        |
 | FirewallPolicy              |        1        |        4        |
 | IpGroup                     |        1        |        2        |
-| KeyVault                    |        1        |        1        |
+| KeyVault                    |        1        |        2        |
 | LoadBalancer                |        1        |        2        |
 | LogAnalyticsWorkspace       |        1        |        2        |
 | MaintenanceConfiguration    |        1        |        2        |
 | ManagementGroup             |        1        |        1        |
+| NatGateway                  |        1        |        3        |
 | NetAppFiles                 |        1        |        4        |
 | NetworkSecurityGroup        |        1        |        2        |
+| NetworkTopology             |        1        |        1        |
 | NetworkVirtualAppliance     |        1        |        3        |
 | NetworkWatcher              |        1        |        2        |
-| Policy > Assignments        |        1        |        2        |
+| Policy > Assignments        |        1        |        3        |
 | Policy > Definitions        |        0        |        1        |
+| Policy > Exemptions         |        1        |        2        |
 | PrivateDnsZone              |        1        |        2        |
+| PrivateEndpoint             |        2        |        2        |
 | PublicIpAddress             |        1        |        2        |
-| RecoveryServicesVault       |        1        |        2        |
-| RouteTable                  |        1        |        2        |
+| RecoveryServicesVault       |        1        |        3        |
+| RoleAssignment > Assignments |       1        |        3        |
+| RoleAssignment > CustomRoles |       1        |        2        |
+| RouteTable                  |        1        |        3        |
 | SiteRecovery                |        1        |        2        |
 | StorageAccount              |        1        |        2        |
-| Subscription                |        1        |        1        |
+| Subscription                |        1        |        3        |
 | Tenant                      |        1        |        1        |
 | UserAssignedManagedIdentity |        1        |        2        |
 | VirtualMachine              |        1        |        2        |
 | VirtualNetwork              |        1        |        2        |
 | VirtualNetworkGateway       |        1        |        2        |
 | VmScaleSet                  |        1        |        2        |
+
+> [!NOTE]
+> Policy assignments on resource groups and resources can be numerous, so `Policy > Assignments` reports them as a count at InfoLevel 1, as a compact table at InfoLevel 2, and in full at InfoLevel 3. Assignments made on a management group are inherited by every subscription below it, so they are reported once under Management Groups (when `ManagementGroup` and `Policy > Assignments` are enabled), and each subscription shows only a count of what it inherits from each group. If a management group cannot be read, its assignments stay listed under each subscription. `Policy > Exemptions` lists exemptions at every scope from InfoLevel 1. Exemptions are not reported if the `Exemptions` key is missing from an existing report configuration file, so add it to include them.
+
+> [!NOTE]
+> `Subscription` lists the subscriptions at InfoLevel 1. InfoLevel 2 adds a governance summary for each subscription (resource groups, resources, percentage of resources tagged, and locks) and the most used tag names across the reported subscriptions (10 by default, set by `TagCoverageLimit` in [Options](#options)). InfoLevel 3 adds a list of management locks. InfoLevel 2 and above list every resource in every subscription, which can take longer in large environments.
+
+> [!NOTE]
+> `RoleAssignment` never names users, groups or service principals, so assignments are shown as counts. `RoleAssignment > Assignments` reports the number of assignments by role and principal type at InfoLevel 1. InfoLevel 2 adds a table by role, principal type and scope for root, management group and subscription scopes, with a count of the assignments on resource groups and resources. InfoLevel 3 includes those assignments in the table. Each subscription includes the assignments it inherits, so an assignment on a management group is shown for every subscription beneath it. `RoleAssignment > CustomRoles` summarizes custom roles at InfoLevel 1, and lists their permissions at InfoLevel 2. An existing report configuration file needs the `RoleAssignment` key under `InfoLevel`, and in `SectionOrder` if it sets one, to include this section.
+
+> [!NOTE]
+> A subscription's section is only reported if the subscription contains a resource for at least one enabled section. `Policy`, `RoleAssignment` and `DiagnosticSetting` have no resource to check, so if they are the only sections enabled, every subscription is reported. If they are enabled alongside other sections, a subscription with no resources for those other sections is not reported, even if policies apply to it.
+
+> [!NOTE]
+> `NetworkTopology` collects its own Virtual Network, peering, Gateway, Firewall, and Network Virtual Appliance data independently of the `VirtualNetwork`, `VirtualNetworkGateway`, `Firewall`, and `NetworkVirtualAppliance` `InfoLevel` settings — only `NetworkTopology` itself controls whether the diagram is collected and rendered, so a hub is never misclassified as a spoke, or the diagram omitted entirely, just because another section is disabled or set to a lower level elsewhere in the report.
+
+### Diagram
+The **Diagram** schema allows each generated diagram to be independently enabled and configured. Requires the [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) module.
+
+> [!WARNING]
+> The Management Group and Network Topology diagrams are experimental. Their layout, appearance and settings may change in a future release. Both are disabled by default, so set `Diagram.ManagementGroup.Enabled` or `Diagram.NetworkTopology.Enabled` to `true` to try them. An existing report configuration file that has these settings keeps its own values.
+
+| Sub-Schema     | Setting       | Default | Description                                                                                                                                              |
+|----------------|---------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ManagementGroup.Enabled  | true / false  | false   | Toggle to enable/disable the Management Group hierarchy diagram.                                                                                          |
+| ManagementGroup.Theme    | White / Black | White   | Sets the colour theme for the Management Group diagram.                                                                                                   |
+| ManagementGroup.Dpi      | 72 - 600      | 600     | Sets the raster output resolution (dots per inch) for the Management Group diagram. Requires [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) 1.0.8 or later. |
+| NetworkTopology.Enabled  | true / false  | false   | Toggle to enable/disable the Network Topology diagram.                                                                                                    |
+| NetworkTopology.Theme    | White / Black | White   | Sets the colour theme for the Network Topology diagram.                                                                                                   |
+| NetworkTopology.Dpi      | 72 - 600      | 600     | Sets the raster output resolution (dots per inch) for the Network Topology diagram. Requires [AsBuiltReport.Diagram](https://github.com/AsBuiltReport/AsBuiltReport.Diagram) 1.0.8 or later. |
+| NetworkTopology.Columns  | Integer, 1 or higher | 4 | Sets the number of columns used to wrap the spoke grid, keeping the diagram compact when a hub has many spokes.                                          |
 
 ### Healthcheck
 The **Healthcheck** schema is used to toggle health checks on or off.
@@ -376,59 +422,79 @@ The **ApplicationGateway** schema is used to configure health checks for Azure A
 
 | Sub-Schema        | Setting      | Default | Description                                                     | Highlight                                                                                 |
 |-------------------|--------------|---------|-----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Application Gateways in a failed provisioning state  | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| OperationalState  | true / false | true    | Highlights Application Gateways that are not in a Running state | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Gateway is not in Running state      |
+| ProvisioningState | true / false | true    | Highlights Application Gateways in a failed provisioning state  | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| OperationalState  | true / false | true    | Highlights Application Gateways that are not in a Running state | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Gateway is not in Running state      |
 
 #### AsrNetworkMapping
 The **AsrNetworkMapping** schema is used to configure health checks for Azure Site Recovery Network Mappings.
 
 | Sub-Schema   | Setting      | Default | Description                                                    | Highlight                                                                          |
 |--------------|--------------|---------|----------------------------------------------------------------|------------------------------------------------------------------------------------|
-| MappingState | true / false | true    | Highlights ASR network mappings that are not in a Paired state | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Network mapping is not Paired |
+| MappingState | true / false | true    | Highlights ASR network mappings that are not in a Paired state | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Network mapping is not Paired |
 
 #### AsrPolicy
 The **AsrPolicy** schema is used to configure health checks for Azure Site Recovery Replication Policies.
 
 | Sub-Schema            | Setting      | Default | Description                                                                                    | Highlight                                                                                  |
 |-----------------------|--------------|---------|------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
-| AppConsistentSnapshot | true / false | true    | Highlights replication policies where app-consistent snapshot frequency is disabled (set to 0) | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) App-consistent snapshots are disabled |
+| AppConsistentSnapshot | true / false | true    | Highlights replication policies where app-consistent snapshot frequency is disabled (set to 0) | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) App-consistent snapshots are disabled |
 
 #### AutomationAccount
 The **AutomationAccount** schema is used to configure health checks for Azure Automation Accounts.
 
 | Sub-Schema | Setting      | Default | Description                                                   | Highlight                                                                                 |
 |------------|--------------|---------|---------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| State      | true / false | true    | Highlights Automation Accounts not in an Ok operational state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| State      | true / false | true    | Highlights Automation Accounts not in an Ok operational state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
 
 #### Bastion
 The **Bastion** schema is used to configure health checks for Azure Bastion.
 
 | Sub-Schema        | Setting      | Default | Description                                                 | Highlight                                                                                 |
 |-------------------|--------------|---------|-------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Bastion instances in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights Bastion instances in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+
+#### ContainerRegistry
+The **ContainerRegistry** schema is used to configure health checks for Azure Container Registries.
+
+| Sub-Schema          | Setting      | Default | Description                                                    | Highlight                                                                                                                                                      |
+|---------------------|--------------|---------|----------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ProvisioningState   | true / false | true    | Highlights registries which are in a critical state            | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state             |
+| PublicNetworkAccess | true / false | true    | Highlights registries which have public network access enabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access is enabled                 |
+| AdminUser           | true / false | true    | Highlights registries which have the admin user enabled        | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Admin user is enabled, which allows shared-password access |
+| AnonymousPull       | true / false | true    | Highlights registries which allow anonymous pull               | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Anonymous pull is enabled                        |
 
 #### DataCollectionRule
 The **DataCollectionRule** schema is used to configure health checks for Azure Data Collection Rules.
 
 | Sub-Schema        | Setting      | Default | Description                                                     | Highlight                                                                                 |
 |-------------------|--------------|---------|-----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Data Collection Rules in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights Data Collection Rules in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+
+#### Databricks
+The **Databricks** schema is used to configure health checks for Azure Databricks workspaces.
+
+| Sub-Schema          | Setting      | Default | Description                                                                 | Highlight |
+|---------------------|--------------|---------|-----------------------------------------------------------------------------|-----------|
+| ProvisioningState   | true / false | true    | Highlights workspaces that are not in a succeeded provisioning state        | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| PublicNetworkAccess | true / false | true    | Highlights workspaces that allow public network access                      | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access is enabled |
+| NoPublicIp          | true / false | true    | Highlights workspaces where secure cluster connectivity (no public IP) is disabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Cluster nodes have public IP addresses |
+| VNetInjection       | true / false | true    | Highlights workspaces that are not deployed into a customer-managed virtual network | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Workspace is not VNet injected |
 
 #### DdosProtectionPlan
 The **DdosProtectionPlan** schema is used to configure health checks for Azure DDoS Protection Plans.
 
 | Sub-Schema        | Setting      | Default | Description                                                     | Highlight                                                                                 |
 |-------------------|--------------|---------|-----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights DDoS Protection Plans in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights DDoS Protection Plans in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
 
 #### DesktopVirtualization
 The **DesktopVirtualization** schema is used to configure health checks for Azure Virtual Desktop.
 
 | Sub-Schema         | Setting      | Default | Description                                                                   | Highlight                                                                                     |
 |--------------------|--------------|---------|-------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| SessionHostHealth  | true / false | true    | Highlights session hosts not in Available status or with failed health checks | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Session host is unavailable or unhealthy |
-| DrainMode          | true / false | true    | Highlights session hosts with drain mode enabled (not accepting new sessions) | ![Info](https://placehold.co/15x15/D4E4F7/D4E4F7) Session host is in drain mode               |
-| RegistrationExpiry | true / false | true    | Highlights host pools with expired registration tokens                        | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Registration token has expired           |
+| SessionHostHealth  | true / false | true    | Highlights session hosts not in Available status or with failed health checks | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Session host is unavailable or unhealthy |
+| DrainMode          | true / false | true    | Highlights session hosts with drain mode enabled (not accepting new sessions) | ![Info](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/E3F5FC.svg) Session host is in drain mode               |
+| RegistrationExpiry | true / false | true    | Highlights host pools with expired registration tokens                        | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Registration token has expired           |
 | NoSessionHosts     | true / false | true    | Warns when a host pool has no session hosts configured                        | Displays warning message in report                                                            |
 | HostPoolCapacity   | true / false | true    | Warns when a host pool is at maximum session capacity                         | Displays warning message in report                                                            |
 
@@ -437,210 +503,228 @@ The **DiagnosticSetting** schema is used to configure health checks for Azure Di
 
 | Sub-Schema    | Setting      | Default | Description                                                   | Highlight                                                                          |
 |---------------|--------------|---------|---------------------------------------------------------------|------------------------------------------------------------------------------------|
-| NoLogsEnabled | true / false | true    | Highlights Diagnostic Settings with no log categories enabled | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) No log categories are enabled |
+| NoLogsEnabled | true / false | true    | Highlights Diagnostic Settings with no log categories enabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) No log categories are enabled |
 
 #### DnsForwardingRuleset
 The **DnsForwardingRuleset** schema is used to configure health checks for Azure DNS Forwarding Rulesets.
 
 | Sub-Schema          | Setting      | Default | Description                                                       | Highlight                                                                                 |
 |---------------------|--------------|---------|-------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState   | true / false | true    | Highlights DNS Forwarding Rulesets in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| ForwardingRuleState | true / false | true    | Highlights forwarding rules that are not in an Enabled state      | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Forwarding rule is not enabled       |
+| ProvisioningState   | true / false | true    | Highlights DNS Forwarding Rulesets in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| ForwardingRuleState | true / false | true    | Highlights forwarding rules that are not in an Enabled state      | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Forwarding rule is not enabled       |
 
 #### DnsPrivateResolver
 The **DnsPrivateResolver** schema is used to configure health checks for Azure DNS Private Resolver.
 
 | Sub-Schema        | Setting      | Default | Description                                                     | Highlight                                                                                  |
 |-------------------|--------------|---------|-----------------------------------------------------------------|--------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights DNS Private Resolvers in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state  |
-| CurrentState      | true / false | true    | Highlights DNS Private Resolvers not in a Connected state       | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) DNS Private Resolver is not Connected |
+| ProvisioningState | true / false | true    | Highlights DNS Private Resolvers in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state  |
+| CurrentState      | true / false | true    | Highlights DNS Private Resolvers not in a Connected state       | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) DNS Private Resolver is not Connected |
 
 #### ExpressRoute
 The **ExpressRoute** schema is used to configure health checks for Azure ExpressRoute.
 
 | Sub-Schema    | Setting      | Default | Description                                         | Highlight                                                                              |
 |---------------|--------------|---------|-----------------------------------------------------|----------------------------------------------------------------------------------------|
-| CircuitStatus | true / false | true    | Highlights ExpressRoute circuits which are disabled | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) ExpressRoute circuit is disabled |
+| CircuitStatus | true / false | true    | Highlights ExpressRoute circuits which are disabled | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) ExpressRoute circuit is disabled |
 
 #### Firewall
 The **Firewall** schema is used to configure health checks for Azure Firewall.
 
 | Sub-Schema        | Setting      | Default | Description                                         | Highlight                                                                                 |
 |-------------------|--------------|---------|-----------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Firewalls in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights Firewalls in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
 
 #### FirewallPolicy
 The **FirewallPolicy** schema is used to configure health checks for Azure Firewall Policy.
 
 | Sub-Schema        | Setting      | Default | Description                                                    | Highlight                                                                                 |
 |-------------------|--------------|---------|----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Firewall Policies in a failed provisioning state    | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| ThreatIntelMode   | true / false | true    | Highlights Firewall Policies with Threat Intelligence disabled | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Threat Intelligence is disabled      |
+| ProvisioningState | true / false | true    | Highlights Firewall Policies in a failed provisioning state    | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| ThreatIntelMode   | true / false | true    | Highlights Firewall Policies with Threat Intelligence disabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Threat Intelligence is disabled      |
 
 #### IpGroup
 The **IpGroup** schema is used to configure health checks for Azure IP Groups.
 
 | Sub-Schema        | Setting      | Default | Description                                         | Highlight                                                                                 |
 |-------------------|--------------|---------|-----------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights IP Groups in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights IP Groups in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
 
 #### KeyVault
 The **KeyVault** schema is used to configure health checks for Azure Key Vault.
 
 | Sub-Schema          | Setting      | Default | Description                                              | Highlight                                                                             |
 |---------------------|--------------|---------|----------------------------------------------------------|---------------------------------------------------------------------------------------|
-| SoftDelete          | true / false | true    | Highlights Key Vaults without soft delete enabled        | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Soft delete is disabled         |
-| PurgeProtection     | true / false | true    | Highlights Key Vaults without purge protection enabled   | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Purge protection is disabled     |
-| PublicNetworkAccess | true / false | true    | Highlights Key Vaults with public network access enabled | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Public network access is enabled |
-| RBACAuthorization   | true / false | true    | Highlights Key Vaults without RBAC authorization enabled | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) RBAC authorization is disabled   |
+| SoftDelete          | true / false | true    | Highlights Key Vaults without soft delete enabled        | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Soft delete is disabled         |
+| PurgeProtection     | true / false | true    | Highlights Key Vaults without purge protection enabled   | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Purge protection is disabled     |
+| PublicNetworkAccess | true / false | true    | Highlights Key Vaults with public network access enabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access is enabled |
+| RBACAuthorization   | true / false | true    | Highlights Key Vaults without RBAC authorization enabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) RBAC authorization is disabled   |
 
 #### LoadBalancer
 The **LoadBalancer** schema is used to configure health checks for Azure Load Balancer.
 
 | Sub-Schema        | Setting      | Default | Description                                              | Highlight                                                                                 |
 |-------------------|--------------|---------|----------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Load Balancers in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights Load Balancers in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
 
 #### LogAnalyticsWorkspace
 The **LogAnalyticsWorkspace** schema is used to configure health checks for Azure Log Analytics Workspace.
 
 | Sub-Schema                      | Setting      | Default | Description                                                                  | Highlight                                                                                           |
 |---------------------------------|--------------|---------|------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| ProvisioningState               | true / false | true    | Highlights workspaces which are in a critical state                          | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state           |
-| PublicNetworkAccessForIngestion | true / false | true    | Highlights workspaces which have public network access enabled for ingestion | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Public network access for ingestion is enabled |
-| PublicNetworkAccessForQuery     | true / false | true    | Highlights workspaces which have public network access enabled for query     | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Public network access for query is enabled     |
+| ProvisioningState               | true / false | true    | Highlights workspaces which are in a critical state                          | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state           |
+| PublicNetworkAccessForIngestion | true / false | true    | Highlights workspaces which have public network access enabled for ingestion | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access for ingestion is enabled |
+| PublicNetworkAccessForQuery     | true / false | true    | Highlights workspaces which have public network access enabled for query     | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access for query is enabled     |
+
+#### NatGateway
+The **NatGateway** schema is used to configure health checks for Azure NAT Gateways.
+
+| Sub-Schema        | Setting      | Default | Description                                                    | Highlight                                                                                                                                         |
+|-------------------|--------------|---------|----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| ProvisioningState | true / false | true    | Highlights NAT Gateways which are in a critical state          | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| NoPublicIp        | true / false | true    | Highlights NAT Gateways with no public IP address or prefix    | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) NAT Gateway has no public IP address or prefix |
+| NoSubnet          | true / false | true    | Highlights NAT Gateways that are not associated with a subnet  | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) NAT Gateway is not associated with a subnet |
 
 #### NetAppFiles
 The **NetAppFiles** schema is used to configure health checks for Azure NetApp Files.
 
 | Sub-Schema         | Setting      | Default | Description                                                                        | Highlight                                                                                    |
 |--------------------|--------------|---------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| PoolCapacity       | true / false | true    | Highlights capacity pools where the sum of volume quotas exceeds 85% of pool size  | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Capacity pool is nearly fully allocated |
-| AdHealth           | true / false | true    | Highlights NetApp Accounts with Active Directory configurations not in InUse state | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Active Directory join is unhealthy      |
-| SnapshotPolicy     | true / false | true    | Highlights volumes with no snapshot policy attached                                | ![Info](https://placehold.co/15x15/D4E4F7/D4E4F7) Volume has no snapshot policy              |
-| BackupProtection   | true / false | true    | Highlights volumes with no backup policy attached                                  | ![Info](https://placehold.co/15x15/D4E4F7/D4E4F7) Volume has no backup protection            |
-| CustomerManagedKey | true / false | true    | Highlights NetApp Accounts using platform-managed encryption keys                  | ![Info](https://placehold.co/15x15/D4E4F7/D4E4F7) Account is not using customer-managed keys |
+| PoolCapacity       | true / false | true    | Highlights capacity pools where the sum of volume quotas exceeds 85% of pool size  | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Capacity pool is nearly fully allocated |
+| AdHealth           | true / false | true    | Highlights NetApp Accounts with Active Directory configurations not in InUse state | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Active Directory join is unhealthy      |
+| SnapshotPolicy     | true / false | true    | Highlights volumes with no snapshot policy attached                                | ![Info](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/E3F5FC.svg) Volume has no snapshot policy              |
+| BackupProtection   | true / false | true    | Highlights volumes with no backup policy attached                                  | ![Info](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/E3F5FC.svg) Volume has no backup protection            |
+| CustomerManagedKey | true / false | true    | Highlights NetApp Accounts using platform-managed encryption keys                  | ![Info](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/E3F5FC.svg) Account is not using customer-managed keys |
 
 #### NetworkSecurityGroup
 The **NetworkSecurityGroup** schema is used to configure health checks for Azure Network Security Groups.
 
 | Sub-Schema            | Setting      | Default | Description                                                                           | Highlight                                                                                      |
 |-----------------------|--------------|---------|---------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| ProvisioningState     | true / false | true    | Highlights NSGs in a failed provisioning state                                        | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state      |
-| OverlyPermissiveRules | true / false | true    | Highlights NSG rules with overly permissive source addresses (*, 0.0.0.0/0, Internet) | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Rule has overly permissive source address |
+| ProvisioningState     | true / false | true    | Highlights NSGs in a failed provisioning state                                        | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state      |
+| OverlyPermissiveRules | true / false | true    | Highlights NSG rules with overly permissive source addresses (*, 0.0.0.0/0, Internet) | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Rule has overly permissive source address |
 
 #### NetworkVirtualAppliance
 The **NetworkVirtualAppliance** schema is used to configure health checks for Azure Network Virtual Appliances.
 
 | Sub-Schema | Setting      | Default | Description                                | Highlight                                                                             |
 |------------|--------------|---------|---------------------------------------------|----------------------------------------------------------------------------------------|
-| Status     | true / false | true    | Highlights Network Virtual Appliances that are deallocated | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) NVA is in a deallocated state |
+| Status     | true / false | true    | Highlights Network Virtual Appliances that are deallocated | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) NVA is in a deallocated state |
 
 #### NetworkWatcher
 The **NetworkWatcher** schema is used to configure health checks for Azure Network Watchers.
 
 | Sub-Schema        | Setting      | Default | Description                                                | Highlight                                                                                 |
 |-------------------|--------------|---------|------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Network Watchers in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| FlowLogEnabled    | true / false | true    | Highlights NSG Flow Logs that are not enabled              | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Flow log is not enabled              |
+| ProvisioningState | true / false | true    | Highlights Network Watchers in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| FlowLogEnabled    | true / false | true    | Highlights NSG Flow Logs that are not enabled              | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Flow log is not enabled              |
+
+#### Policy
+The **Policy** schema is used to configure health checks for Azure Policy.
+
+| Sub-Schema        | Setting      | Default | Description                                    | Highlight                                                                       |
+|-------------------|--------------|---------|------------------------------------------------|---------------------------------------------------------------------------------|
+| ExpiredExemptions | true / false | true    | Highlights policy exemptions that have expired | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Policy exemption has expired |
 
 #### PrivateDnsZone
 The **PrivateDnsZone** schema is used to configure health checks for Azure Private DNS Zones.
 
 | Sub-Schema          | Setting      | Default | Description                                                           | Highlight                                                                                 |
 |---------------------|--------------|---------|-----------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState   | true / false | true    | Highlights Private DNS Zones in a failed provisioning state           | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| VirtualNetworkLinks | true / false | true    | Highlights Private DNS Zones with no virtual network links configured | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) No virtual network links configured  |
+| ProvisioningState   | true / false | true    | Highlights Private DNS Zones in a failed provisioning state           | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| VirtualNetworkLinks | true / false | true    | Highlights Private DNS Zones with no virtual network links configured | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) No virtual network links configured  |
 
 #### PrivateEndpoint
 The **PrivateEndpoint** schema is used to configure health checks for Azure Private Endpoints.
 
 | Sub-Schema        | Setting      | Default | Description                                                      | Highlight                                                                                 |
 |-------------------|--------------|---------|------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Private Endpoints in a failed provisioning state      | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| ConnectionStatus  | true / false | true    | Highlights Private Endpoints with connection status not Approved | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Connection is not Approved          |
+| ProvisioningState | true / false | true    | Highlights Private Endpoints in a failed provisioning state      | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| ConnectionStatus  | true / false | true    | Highlights Private Endpoints with connection status not Approved | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Connection is not Approved          |
 
 #### PublicIpAddress
 The **PublicIpAddress** schema is used to configure health checks for Azure Public IP Addresses.
 
 | Sub-Schema        | Setting      | Default | Description                                                                       | Highlight                                                                                           |
 |-------------------|--------------|---------|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Public IP Addresses in a failed provisioning state                     | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state           |
-| Unattached        | true / false | true    | Highlights Public IP Addresses not associated with any resource (potential waste) | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) IP address is not associated with any resource |
+| ProvisioningState | true / false | true    | Highlights Public IP Addresses in a failed provisioning state                     | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state           |
+| Unattached        | true / false | true    | Highlights Public IP Addresses not associated with any resource (potential waste) | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) IP address is not associated with any resource |
 
 #### RecoveryServicesVault
 The **RecoveryServicesVault** schema is used to configure health checks for Azure Recovery Services Vault.
 
 | Sub-Schema                    | Setting      | Default | Description                                                        | Highlight                                                                                          |
 |-------------------------------|--------------|---------|--------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
-| ProvisioningState             | true / false | true    | Highlights Recovery Services Vaults in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state          |
-| PrivateEndpointStateForBackup | true / false | true    | Highlights vaults without private endpoints configured for backup  | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Private endpoint for backup is not configured |
-| SoftDeleteEnabled             | true / false | true    | Highlights vaults where soft delete is disabled                    | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Soft delete is disabled                       |
-| ImmutabilityEnabled           | true / false | true    | Highlights vaults where immutability is not enabled                | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Vault immutability is not enabled             |
-| PublicNetworkAccess           | true / false | true    | Highlights vaults with public network access enabled               | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Public network access is enabled              |
+| ProvisioningState             | true / false | true    | Highlights Recovery Services Vaults in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state          |
+| PrivateEndpointStateForBackup | true / false | true    | Highlights vaults without private endpoints configured for backup  | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Private endpoint for backup is not configured |
+| SoftDeleteEnabled             | true / false | true    | Highlights vaults where soft delete is disabled                    | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Soft delete is disabled                       |
+| ImmutabilityEnabled           | true / false | true    | Highlights vaults where immutability is not enabled                | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Vault immutability is not enabled             |
+| PublicNetworkAccess           | true / false | true    | Highlights vaults with public network access enabled               | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access is enabled              |
+| ProtectionState               | true / false | true    | Highlights protected items with a protection error (InfoLevel 3)   | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Item has a protection error                  |
+| LastBackupStatus              | true / false | true    | Highlights protected items whose last backup failed (InfoLevel 3)  | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Last backup failed                           |
 
 #### RouteTable
 The **RouteTable** schema is used to configure health checks for Azure Route Tables.
 
 | Sub-Schema        | Setting      | Default | Description                                            | Highlight                                                                                 |
 |-------------------|--------------|---------|--------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Route Tables in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights Route Tables in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
 
 #### SiteRecovery
 The **SiteRecovery** schema is used to configure health checks for Azure Site Recovery protected items.
 
 | Sub-Schema        | Setting      | Default | Description                                                                  | Highlight                                                                                                       |
 |-------------------|--------------|---------|------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| ReplicationHealth | true / false | true    | Highlights replicated items which are in a critical replication health state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Replication health is in a critical state                 |
-| FailoverHealth    | true / false | true    | Highlights replicated items where the last test failover has failed          | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Test failover has failed                                  |
-| NoTestFailover    | true / false | true    | Highlights replicated items where no test failover has ever been performed   | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) No test failover has been performed on the replicated item |
+| ReplicationHealth | true / false | true    | Highlights replicated items which are in a critical replication health state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Replication health is in a critical state                 |
+| FailoverHealth    | true / false | true    | Highlights replicated items where the last test failover has failed          | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Test failover has failed                                  |
+| NoTestFailover    | true / false | true    | Highlights replicated items where no test failover has ever been performed   | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) No test failover has been performed on the replicated item |
 
 #### StorageAccount
 The **StorageAccount** schema is used to configure health checks for Azure Storage Account.
 
 | Sub-Schema              | Setting      | Default | Description                                                               | Highlight                                                                                  |
 |-------------------------|--------------|---------|---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
-| ProvisioningState       | true / false | true    | Highlights storage accounts which are in a critical state                 | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state  |
-| StorageAccountKeyAccess | true / false | true    | Highlights storage accounts which have storage account key access enabled | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Storage account key access is enabled |
-| SecureTransfer          | true / false | true    | Highlights storage accounts which do not have secure transfer enabled     | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Secure transfer is disabled           |
-| BlobAnonymousAccess     | true / false | true    | Highlights storage accounts which have Blob anonymous read access enabled | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Anonymous read access is enabled      |
-| PublicNetworkAccess     | true / false | true    | Highlights storage accounts which have public network access enabled      | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Public network access is enabled      |
-| MinimumTlsVersion       | true / false | true    | Highlights storage accounts which have TLS 1.0 or TLS 1.1 configured      | ![Citical](https://placehold.co/15x15/FEDDD7/FEDDD7) TLS version 1.0 or 1.1 configured     |
+| ProvisioningState       | true / false | true    | Highlights storage accounts which are in a critical state                 | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state  |
+| StorageAccountKeyAccess | true / false | true    | Highlights storage accounts which have storage account key access enabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Storage account key access is enabled |
+| SecureTransfer          | true / false | true    | Highlights storage accounts which do not have secure transfer enabled     | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Secure transfer is disabled           |
+| BlobAnonymousAccess     | true / false | true    | Highlights storage accounts which have Blob anonymous read access enabled | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Anonymous read access is enabled      |
+| PublicNetworkAccess     | true / false | true    | Highlights storage accounts which have public network access enabled      | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Public network access is enabled      |
+| MinimumTlsVersion       | true / false | true    | Highlights storage accounts which have TLS 1.0 or TLS 1.1 configured      | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) TLS version 1.0 or 1.1 configured     |
 
 #### VirtualMachine
 The **VirtualMachine** schema is used to configure health checks for Azure Virtual Machines.
 
 | Sub-Schema      | Setting      | Default | Description                                                                             | Highlight                                                                                                                                                                                               |
 |-----------------|--------------|---------|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Status          | true / false | true    | Highlights VMs which are not in a running state                                         | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) VM is in a deallocated state                                                                                                                       |
-| DiskEncryption  | true / false | true    | Highlights VMs which do not have disk encryption enabled                                | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Disk encryption is disabled                                                                                                                        |
-| BootDiagnostics | true / false | true    | Highlights VMs which do not have boot diagnostics enabled with a custom storage account | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Boot diagnostics is disabled <br> ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Boot diagnostics is enabled with a managed storage account |
-| BackupEnabled   | true / false | true    | Highlights VMs which do not have Azure Backup enabled                                   | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Backup is disabled                                                                                                                                 |
+| Status          | true / false | true    | Highlights VMs which are not in a running state                                         | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) VM is in a deallocated state                                                                                                                       |
+| DiskEncryption  | true / false | true    | Highlights VMs which do not have disk encryption enabled                                | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Disk encryption is disabled                                                                                                                        |
+| BootDiagnostics | true / false | true    | Highlights VMs which do not have boot diagnostics enabled with a custom storage account | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Boot diagnostics is disabled <br> ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Boot diagnostics is enabled with a managed storage account |
+| BackupEnabled   | true / false | true    | Highlights VMs which do not have Azure Backup enabled                                   | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Backup is disabled                                                                                                                                 |
 
 #### VirtualNetwork
 The **VirtualNetwork** schema is used to configure health checks for Azure Virtual Networks.
 
 | Sub-Schema        | Setting      | Default | Description                                                  | Highlight                                                                                 |
 |-------------------|--------------|---------|--------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Virtual Networks in a failed provisioning state   | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| DnsServers        | true / false | true    | Highlights Virtual Networks using default Azure-provided DNS | ![Info](https://placehold.co/15x15/D4E4F7/D4E4F7) Using default Azure-provided DNS        |
+| ProvisioningState | true / false | true    | Highlights Virtual Networks in a failed provisioning state   | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| DnsServers        | true / false | true    | Highlights Virtual Networks using default Azure-provided DNS | ![Info](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/E3F5FC.svg) Using default Azure-provided DNS        |
 
 #### VirtualNetworkGateway
 The **VirtualNetworkGateway** schema is used to configure health checks for Azure Virtual Network Gateways.
 
 | Sub-Schema        | Setting      | Default | Description                                                        | Highlight                                                                                 |
 |-------------------|--------------|---------|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights Virtual Network Gateways in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
-| ConnectionStatus  | true / false | true    | Highlights VPN connections that are not Connected (InfoLevel 2+)   | ![Warning](https://placehold.co/15x15/FFF4C7/FFF4C7) Connection is not in Connected state |
+| ProvisioningState | true / false | true    | Highlights Virtual Network Gateways in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
+| ConnectionStatus  | true / false | true    | Highlights VPN connections that are not Connected (InfoLevel 2+)   | ![Warning](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FFF4C7.svg) Connection is not in Connected state |
 
 #### VmScaleSet
 The **VmScaleSet** schema is used to configure health checks for Azure Virtual Machine Scale Sets.
 
 | Sub-Schema        | Setting      | Default | Description                                             | Highlight                                                                                 |
 |-------------------|--------------|---------|---------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| ProvisioningState | true / false | true    | Highlights VM Scale Sets in a failed provisioning state | ![Critical](https://placehold.co/15x15/FEDDD7/FEDDD7) Provisioning is in a critical state |
+| ProvisioningState | true / false | true    | Highlights VM Scale Sets in a failed provisioning state | ![Critical](https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/highlight-swatches/FEDDD7.svg) Provisioning is in a critical state |
 
-## :computer: Examples
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/examples.svg" alt="" width="24" height="24" align="top"> Examples
 <!-- ********** Add some examples. Use other AsBuiltReport modules as a guide. ********** -->
 
 ```powershell

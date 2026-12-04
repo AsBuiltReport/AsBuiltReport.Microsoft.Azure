@@ -17,6 +17,12 @@ InvokeAsBuiltReportMicrosoftAzure = ConvertFrom-StringData @'
     ConnectingWithToken = Verbindung zu Azure mit Token für Konto {0} im Mandanten {1} wird hergestellt.
 '@
 
+# Resource lock text (Resolve-AbrAzResourceLockText)
+ResolveAbrAzResourceLockText = ConvertFrom-StringData @'
+    InheritedResourceGroup = geerbt von Ressourcengruppe
+    InheritedSubscription = geerbt von Abonnement
+'@
+
 # Country Code to Country Name mapping (Get-CountryName)
 GetCountryName = ConvertFrom-StringData @'
     CodeNotFound = Ländercode '{0}' nicht gefunden.
@@ -75,6 +81,7 @@ GetCountryName = ConvertFrom-StringData @'
     CD = Kongo (Demokratische Republik)
     CK = Cookinseln
     CR = Costa Rica
+    CI = Elfenbeinküste
     HR = Kroatien
     CU = Kuba
     CW = Curaçao
@@ -404,6 +411,7 @@ GetAbrAzBastion = ConvertFrom-StringData @'
     Location = Standort
     Subscription = Abonnement
     SubscriptionID = Abonnement-ID
+    Tier = Stufe
     ProvisioningState = Bereitstellungsstatus
     VirtualNetworkSubnet = Virtuelles Netzwerk / Subnetz
     PublicDnsName = Öffentlicher DNS-Name
@@ -437,6 +445,7 @@ GetAbrAzDnsPrivateResolver = ConvertFrom-StringData @'
     EndpointName = Endpunktname
     IpAddress = IP-Adresse
     IpAllocation = IP-Zuweisung
+    Subnet = Subnetz
     Tags = Tags
     None = Keine
 '@
@@ -859,6 +868,36 @@ GetAbrAzPolicyAssignment = ConvertFrom-StringData @'
     PolicyEnforcement = Richtliniendurchsetzung
     Enforce = Erzwingen
     DoNotEnforce = Nicht erzwingen
+    ResourceAssignmentsHeading = Zuweisungen fuer Ressourcengruppen und Ressourcen
+    ParagraphResourceAssignments = Die folgende Tabelle fasst die Richtlinienzuweisungen fuer Ressourcengruppen und Ressourcen im Abonnement {0} zusammen.
+    ParagraphResourceAssignmentCount = Weitere {0} Richtlinienzuweisung(en) gelten fuer Ressourcengruppen und Ressourcen im Abonnement {1}. Setzen Sie den InfoLevel der Richtlinienzuweisungen auf 2, um sie einzubeziehen.
+    InheritedHeading = Geerbte Richtlinienzuweisungen
+    ParagraphInherited = Das Abonnement {0} erbt die folgenden Richtlinienzuweisungen von Verwaltungsgruppen. Sie werden einmal im Abschnitt Verwaltungsgruppen aufgeführt und hier nicht wiederholt.
+    ManagementGroup = Verwaltungsgruppe
+    Assignments = Zuweisungen
+'@
+
+# Azure Management Group Policy Assignments (Get-AbrAzPolicyManagementGroupAssignment)
+GetAbrAzPolicyManagementGroupAssignment = ConvertFrom-StringData @'
+    Collecting = Azure-Richtlinienzuweisungen werden gesammelt.
+    Heading = Richtlinienzuweisungen
+    TableHeading = Richtlinienzuweisung
+    TableHeadings = Richtlinienzuweisungen
+    Name = Name
+    Description = Beschreibung
+    Location = Standort
+    Scope = Bereich
+    Type = Typ
+    ExcludedScopes = Ausgeschlossene Bereiche
+    DefinitionType = Definitionstyp
+    Policy = Richtlinie
+    Initiative = Initiative
+    Unknown = Unbekannt
+    PolicyEnforcement = Richtliniendurchsetzung
+    Enforce = Erzwingen
+    DoNotEnforce = Nicht erzwingen
+    ParagraphManagementGroup = Die folgenden Tabellen listen die Richtlinienzuweisungen auf, die direkt für jede Verwaltungsgruppe vorgenommen wurden. Jedes Abonnement unterhalb einer Verwaltungsgruppe erbt diese Zuweisungen. Sie werden daher hier einmal aufgeführt und nicht für jedes Abonnement wiederholt.
+    ManagementGroupError = Die Richtlinienzuweisungen der Verwaltungsgruppe {0} konnten nicht erfasst werden: {1}
 '@
 
 # Azure Policy Definitions (Get-AbrAzPolicyDefinition)
@@ -877,6 +916,35 @@ GetAbrAzPolicyDefinition = ConvertFrom-StringData @'
     Policy = Richtlinie
     Initiative = Initiative
     Category = Kategorie
+'@
+
+# Azure Policy Exemptions (Get-AbrAzPolicyExemption)
+GetAbrAzPolicyExemption = ConvertFrom-StringData @'
+    InfoLevel = InfoLevel der Richtlinienausnahmen auf {0} gesetzt.
+    Collecting = Azure-Richtlinienausnahmen werden gesammelt.
+    ParagraphDetail = Die folgenden Abschnitte beschreiben die Richtlinienausnahmen, die fuer das Abonnement {0} gelten.
+    ParagraphSummary = Die folgende Tabelle fasst die Richtlinienausnahmen zusammen, die fuer das Abonnement {0} gelten.
+    Heading = Richtlinienausnahmen
+    TableHeading = Richtlinienausnahme
+    TableHeadings = Richtlinienausnahmen
+    Name = Name
+    Description = Beschreibung
+    Scope = Bereich
+    ScopeType = Bereichstyp
+    ManagementGroup = Verwaltungsgruppe
+    Subscription = Abonnement
+    ResourceGroup = Ressourcengruppe
+    Resource = Ressource
+    Category = Kategorie
+    PolicyAssignment = Richtlinienzuweisung
+    PolicyDefinitions = Ausgenommene Richtlinien
+    AllPolicies = Alle
+    ExpiresOn = Laeuft ab am (UTC)
+    NoExpiry = Nie
+    Status = Status
+    Active = Aktiv
+    Expired = Abgelaufen
+    ErrorMessage = Fehler beim Sammeln von Richtlinienausnahmen:
 '@
 
 # Azure Private Endpoint (Get-AbrAzPrivateEndpoint)
@@ -936,6 +1004,67 @@ GetAbrAzRecoveryServicesVault = ConvertFrom-StringData @'
     Locks = Sperren
     Tags = Tags
     None = Keine
+    BackupPolicies = Sicherungsrichtlinien
+    ProtectedItems = Geschützte Elemente
+    WorkloadType = Workloadtyp
+    Schedule = Zeitplan
+    Retention = Aufbewahrung
+    ProtectionState = Schutzstatus
+    LastBackupStatus = Status der letzten Sicherung
+    LastBackupTime = Zeitpunkt der letzten Sicherung
+    Policy = Richtlinie
+    ScheduleInterval = alle {0} Stunden
+    RetentionDaily = Täglich: {0} Tage
+    RetentionWeekly = Wöchentlich: {0} Wochen
+    RetentionMonthly = Monatlich: {0} Monate
+    RetentionYearly = Jährlich: {0} Jahre
+    RetentionSimple = {0} {1}
+'@
+
+# Azure Role Assignments (Get-AbrAzRoleAssignment)
+GetAbrAzRoleAssignment = ConvertFrom-StringData @'
+    InfoLevel = RoleAssignment InfoLevel auf Assignments {0}, CustomRoles {1} gesetzt.
+    Collecting = Azure-Rollenzuweisungen werden erfasst.
+    SectionInfo = Die rollenbasierte Zugriffssteuerung von Azure (Azure RBAC) verwaltet den Zugriff auf Azure-Ressourcen. Eine Rollenzuweisung gibt einem Benutzer, einer Gruppe oder einem Dienstprinzipal die Berechtigungen einer Rolle fuer einen Bereich. Diese Berechtigungen gelten auch fuer alles unterhalb dieses Bereichs.
+    Heading = Zugriffssteuerung (IAM)
+    AssignmentsHeading = Rollenzuweisungen
+    ParagraphAssignments = Die folgende Tabelle fasst die fuer das Abonnement {0} geltenden Rollenzuweisungen nach Rolle und Prinzipaltyp zusammen. Prinzipale werden nicht namentlich genannt.
+    AssignmentDetailHeading = Rollenzuweisungen nach Bereich
+    ParagraphDetailUpper = Die folgende Tabelle listet die fuer das Abonnement {0} geltenden Rollenzuweisungen auf Stamm-, Verwaltungsgruppen- und Abonnementebene auf.
+    ParagraphDetailAll = Die folgende Tabelle listet die fuer das Abonnement {0} geltenden Rollenzuweisungen in allen Bereichen auf.
+    ParagraphLowerScopeCount = Weitere {0} Rollenzuweisungen bestehen fuer Ressourcengruppen und Ressourcen.
+    Role = Rolle
+    Users = Benutzer
+    Groups = Gruppen
+    ServicePrincipals = Dienstprinzipale
+    Other = Sonstige
+    Total = Gesamt
+    Type = Typ
+    User = Benutzer
+    Group = Gruppe
+    ServicePrincipal = Dienstprinzipal
+    Scope = Bereich
+    AssignmentCount = Zuweisungen
+    RootScope = Stamm
+    ManagementGroup = Verwaltungsgruppe
+    Subscription = Abonnement
+    ResourceGroup = Ressourcengruppe
+    Resource = Ressource
+    Location = Standort
+    Unknown = Unbekannt
+    AssignmentsError = Die Rollenzuweisungen fuer das Abonnement {0} konnten nicht gelesen werden.
+    UnknownPrincipals = Der Prinzipaltyp von {0} Rollenzuweisungen im Abonnement {1} ist unbekannt. Der Prinzipal wurde moeglicherweise geloescht, oder das Konto kann das Verzeichnis nicht lesen.
+    CustomRolesHeading = Benutzerdefinierte Rollen
+    ParagraphCustomRoles = Die folgende Tabelle fasst die fuer das Abonnement {0} verfuegbaren benutzerdefinierten Rollen zusammen.
+    CustomRoleTableHeading = Benutzerdefinierte Rolle
+    Name = Name
+    Description = Beschreibung
+    AssignableScopes = Zuweisbare Bereiche
+    Actions = Aktionen
+    NotActions = Ausgeschlossene Aktionen
+    DataActions = Datenaktionen
+    NotDataActions = Ausgeschlossene Datenaktionen
+    CustomRolesError = Die benutzerdefinierten Rollen fuer das Abonnement {0} konnten nicht gelesen werden: {1}
 '@
 
 # Azure Route Table (Get-AbrAzRouteTable)
@@ -1065,6 +1194,30 @@ GetAbrAzSubscription = ConvertFrom-StringData @'
     SubscriptionID = Abonnement-ID
     State = Status
     NoSubscriptions = Keine Abonnements gefunden.
+    GovernanceHeading = Governance-Zusammenfassung
+    GovernanceParagraph = Die folgende Tabelle fasst die Ressourcengruppen, Ressourcen, Tags und Sperren in jedem Abonnement zusammen.
+    GovernanceError = Governance-Informationen fuer das Abonnement '{0}' konnten nicht erfasst werden: {1}
+    Subscription = Abonnement
+    ResourceGroups = Ressourcengruppen
+    Resources = Ressourcen
+    Tagged = Mit Tags
+    Locks = Sperren
+    TagCoverageHeading = Tag-Abdeckung
+    TagCoverageParagraph = Die folgende Tabelle zeigt, wie viele Ressourcen jeden Tag-Namen in den berichteten Abonnements verwenden.
+    TagCoverageLimit = Die {0} am haeufigsten verwendeten von {1} Tag-Namen werden angezeigt.
+    TagCoverageLimitInvalid = Der Wert '{0}' von Options.TagCoverageLimit ist weder eine ganze Zahl groesser als 0 noch *. Es wird {1} verwendet.
+    TagCoverageAll = Alle {0} Tag-Namen werden angezeigt.
+    Tag = Tag
+    Coverage = Abdeckung
+    LockHeading = Ressourcensperren
+    LockParagraph = Die folgende Tabelle listet die Verwaltungssperren in den berichteten Abonnements auf. Eine Sperre gilt auch fuer alles unterhalb ihres Bereichs.
+    Resource = Ressource
+    Scope = Bereich
+    AppliesTo = Gilt fuer
+    Type = Typ
+    LockTypeDelete = Loeschen
+    LockTypeReadOnly = Schreibgeschuetzt
+    Notes = Hinweise
 '@
 
 # Azure Virtual Machine (Get-AbrAzVirtualMachine)
@@ -1472,6 +1625,35 @@ GetAbrAzManagementGroup = ConvertFrom-StringData @'
     NotFound              = Keine Verwaltungsgruppen gefunden.
     None                  = Keine
     ErrorMessage          = Fehler beim Sammeln von Management Group-Informationen:
+'@
+
+# Azure Network Topology (Get-AbrAzNetworkTopology)
+GetAbrAzNetworkTopology = ConvertFrom-StringData @'
+    InfoLevel             = NetworkTopology InfoLevel auf {0} gesetzt.
+    Collecting            = Sammlung von Informationen zur Hub-Spoke-Topologie des virtuellen Azure-Netzwerks.
+    SectionInfo           = Eine Hub-Spoke-Topologie zentralisiert Konnektivität und Sicherheit, indem mehrere Spoke-Netzwerke mit einem zentralen Hub gepeert werden, der in der Regel gemeinsam genutzte Dienste wie ein Gateway, eine Firewall oder eine Network Virtual Appliance hostet. Dieser Abschnitt dokumentiert die Peering-Beziehungen virtueller Netzwerke über alle Abonnements im Mandanten hinweg.
+    Heading               = Netzwerktopologie
+    TableHeading          = Topologie des virtuellen Netzwerks
+    DiagramHeading        = Hub-Spoke-Topologie des virtuellen Netzwerks
+    DiagramAltText        = Diagramm der Hub-Spoke-Topologie des virtuellen Azure-Netzwerks
+    DiagramError          = Kann Netzwerktopologie-Diagramm nicht generieren: {0}.
+    SubscriptionError     = Netzwerktopologie-Informationen fuer Abonnement {0} koennen nicht gesammelt werden: {1}.
+    NoPeeredVNets         = Keine gepeerten virtuellen Netzwerke in einem Abonnement gefunden; Abschnitt Netzwerktopologie wird uebersprungen.
+    Name                  = Name
+    ResourceGroup         = Ressourcengruppe
+    Subscription          = Abonnement
+    Location              = Standort
+    AddressSpace          = Adressraum
+    Role                  = Rolle
+    Hub                   = Hub
+    Spoke                 = Spoke
+    PeerCount             = Anzahl Peerings
+    Gateway               = Gateway
+    Firewall              = Firewall
+    Nva                   = NVA
+    Connected             = Verbunden
+    Disconnected          = Getrennt
+    ErrorMessage          = Netzwerktopologie-Informationen koennen nicht gesammelt werden:
 '@
 
 # Azure Private DNS Zones (Get-AbrAzPrivateDnsZone)
@@ -1913,6 +2095,146 @@ GetAbrAzNetworkVirtualAppliance = ConvertFrom-StringData @'
     NextHopIpAddress = Naechste Hop-IP-Adresse
     Tags = Tags
     None = Keine
+'@
+
+# Azure Databricks Workspaces (Get-AbrAzDatabricks)
+GetAbrAzDatabricks = ConvertFrom-StringData @'
+    InfoLevel = Databricks InfoLevel auf {0} gesetzt.
+    Collecting = Azure Databricks-Workspace-Informationen werden erfasst.
+    SectionInfo = Azure Databricks ist eine auf Apache Spark basierende Analyseplattform. Jeder Workspace wird mit einer verwalteten Ressourcengruppe bereitgestellt, die die von Clustern genutzten Compute-, Speicher- und Netzwerkressourcen enthaelt.
+    ParagraphDetail = Die folgenden Abschnitte beschreiben die Konfiguration der Databricks-Workspaces im Abonnement {0}.
+    ParagraphSummary = Die folgende Tabelle fasst die Konfiguration der Databricks-Workspaces im Abonnement {0} zusammen.
+    Heading = Databricks-Workspaces
+    TableHeading = Databricks-Workspace
+    Name = Name
+    ResourceGroup = Ressourcengruppe
+    Location = Standort
+    Subscription = Abonnement
+    SubscriptionID = Abonnement-ID
+    Sku = SKU
+    ProvisioningState = Bereitstellungsstatus
+    PublicNetworkAccess = Zugriff ueber oeffentliches Netzwerk
+    WorkspaceUrl = Workspace-URL
+    WorkspaceId = Workspace-ID
+    ManagedResourceGroup = Verwaltete Ressourcengruppe
+    NoPublicIp = Sichere Clusterkonnektivitaet (keine oeffentliche IP)
+    VNetInjection = VNet-Einbindung
+    VirtualNetwork = Virtuelles Netzwerk
+    PublicSubnet = Oeffentliches Subnetz (Host)
+    PrivateSubnet = Privates Subnetz (Container)
+    RequiredNsgRule = Erforderliche NSG-Regeln
+    PrivateEndpoints = Private Endpunktverbindungen
+    DefaultStorageFirewall = Standard-Speicherfirewall
+    InfrastructureEncryption = Infrastrukturverschluesselung
+    CustomerManagedKeyDbfs = Kundenverwalteter Schluessel fuer DBFS
+    ManagedDiskKeySource = Schluesselquelle verwalteter Datentraeger
+    ManagedServicesKeySource = Schluesselquelle verwaltete Dienste
+    ComplianceSecurityProfile = Compliance-Sicherheitsprofil
+    EnhancedSecurityMonitoring = Erweiterte Sicherheitsueberwachung
+    AutomaticClusterUpdate = Automatisches Cluster-Update
+    UnityCatalog = Unity Catalog
+    ComputeMode = Compute-Modus
+    Locks = Ressourcensperren
+    Tags = Tags
+    None = Keine
+    Yes = Ja
+    No = Nein
+    NotConfigured = Nicht konfiguriert
+    VNetPeerings = Peerings virtueller Netzwerke
+    RemoteVirtualNetwork = Remote-VNet
+    PeeringState = Peeringstatus
+    AllowForwardedTraffic = Weitergeleiteter Datenverkehr
+    AllowGatewayTransit = Gatewaytransit
+    UseRemoteGateway = Remotegateway verwenden
+    PrivateEndpointConnections = Private Endpunktverbindungen
+    ConnectionStatus = Verbindungsstatus
+    GroupId = Gruppen-ID
+    AccessConnector = Zugriffsconnector
+    ErrorMessage = Databricks-Workspace-Informationen konnten nicht erfasst werden:
+'@
+
+# Azure NAT Gateways (Get-AbrAzNatGateway)
+GetAbrAzNatGateway = ConvertFrom-StringData @'
+    InfoLevel = NatGateway InfoLevel auf {0} gesetzt.
+    Collecting = Azure NAT Gateway-Informationen werden erfasst.
+    SectionInfo = Azure NAT Gateway stellt ausgehende Internetkonnektivität für die zugeordneten Subnetze bereit und verwendet dafür eine oder mehrere öffentliche IP-Adressen oder Präfixe als Quelladresse.
+    ParagraphDetail = Die folgenden Abschnitte beschreiben die Konfiguration der NAT Gateways im Abonnement {0}.
+    ParagraphSummary = Die folgende Tabelle fasst die Konfiguration der NAT Gateways im Abonnement {0} zusammen.
+    Heading = NAT Gateways
+    TableHeading = NAT Gateway
+    Name = Name
+    ResourceGroup = Ressourcengruppe
+    Location = Standort
+    Subscription = Abonnement
+    SubscriptionID = Abonnement-ID
+    Sku = SKU
+    IdleTimeout = Leerlauftimeout (Minuten)
+    Zones = Verfügbarkeitszonen
+    PublicIpAddresses = Öffentliche IP-Adressen
+    PublicIpPrefixes = Öffentliche IP-Präfixe
+    Subnets = Subnetze
+    ProvisioningState = Bereitstellungsstatus
+    Locks = Ressourcensperren
+    Tags = Tags
+    None = Keine
+    IpAddress = IP-Adresse
+    IpPrefix = IP-Präfix
+    VirtualNetwork = Virtuelles Netzwerk
+    Subnet = Subnetz
+    ErrorMessage = NAT Gateway-Informationen konnten nicht erfasst werden:
+'@
+
+# Azure Container Registries (Get-AbrAzContainerRegistry)
+GetAbrAzContainerRegistry = ConvertFrom-StringData @'
+    InfoLevel = ContainerRegistry InfoLevel auf {0} gesetzt.
+    Collecting = Azure Container Registry-Informationen werden erfasst.
+    SectionInfo = Azure Container Registry ist eine verwaltete Registrierung zum Speichern und Verwalten von Containerimages und zugehörigen Artefakten. Die SKU bestimmt die verfügbaren Funktionen, z. B. private Endpunkte und Georeplikation.
+    ParagraphDetail = Die folgenden Abschnitte beschreiben die Konfiguration der Containerregistrierungen im Abonnement {0}.
+    ParagraphSummary = Die folgende Tabelle fasst die Konfiguration der Containerregistrierungen im Abonnement {0} zusammen.
+    Heading = Containerregistrierungen
+    TableHeading = Containerregistrierung
+    Name = Name
+    ResourceGroup = Ressourcengruppe
+    Location = Standort
+    Subscription = Abonnement
+    SubscriptionID = Abonnement-ID
+    Sku = SKU
+    LoginServer = Anmeldeserver
+    CreationDate = Erstellungsdatum
+    ProvisioningState = Bereitstellungsstatus
+    PublicNetworkAccess = Öffentlicher Netzwerkzugriff
+    AdminUser = Administratorbenutzer
+    AnonymousPull = Anonymer Pull
+    NetworkDefaultAction = Standardaktion des Netzwerks
+    NetworkRuleBypass = Umgehung für vertrauenswürdige Dienste
+    IpRules = IP-Regeln
+    PrivateEndpointConnections = Verbindungen privater Endpunkte
+    ZoneRedundancy = Zonenredundanz
+    DataEndpoint = Dedizierte Datenendpunkte
+    CustomerManagedKey = Kundenverwalteter Schlüssel
+    IdentityType = Identitätstyp
+    RetentionPolicy = Aufbewahrungsrichtlinie
+    SoftDeletePolicy = Richtlinie für vorläufiges Löschen
+    QuarantinePolicy = Quarantänerichtlinie
+    TrustPolicy = Inhaltsvertrauensrichtlinie
+    ExportPolicy = Exportrichtlinie
+    EntraAuthAsArm = Entra-Authentifizierung als ARM
+    Locks = Ressourcensperren
+    Tags = Tags
+    None = Keine
+    NotConfigured = Nicht konfiguriert
+    Enabled = Aktiviert
+    Disabled = Deaktiviert
+    Yes = Ja
+    No = Nein
+    Days = Tage
+    IpAddressOrRange = IP-Adresse oder Bereich
+    Action = Aktion
+    PrivateEndpoint = Privater Endpunkt
+    ConnectionStatus = Verbindungsstatus
+    Replications = Replikationen
+    RegionEndpoint = Regionaler Endpunkt
+    ErrorMessage = Container Registry-Informationen konnten nicht erfasst werden:
 '@
 
 }

@@ -57,6 +57,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
     $Filter = $ReportConfig.Filter
     $InfoLevel = $ReportConfig.InfoLevel
     $Options = $ReportConfig.Options
+    $Diagram = $ReportConfig.Diagram
     $SectionOrder = $Options.SectionOrder
     $LocalizedData = $reportTranslate.InvokeAsBuiltReportMicrosoftAzure
 
@@ -76,6 +77,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "VirtualNetworkGateway",
         "DdosProtectionPlan",
         "VirtualNetwork",
+        "NatGateway",
         "PublicIpAddress",
         "NetworkWatcher",
         "NetworkSecurityGroup",
@@ -86,13 +88,16 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "PrivateDnsZone",
         "Bastion",
         "Policy",
+        "RoleAssignment",
         "UserAssignedManagedIdentity",
         "Firewall",
         "FirewallPolicy",
         "RouteTable",
+        "NetworkVirtualAppliance",
         "VirtualMachine",
         "AvailabilitySet",
         "VmScaleSet",
+        "ContainerRegistry",
         "MaintenanceConfiguration",
         "AutomationAccount",
         "RecoveryServicesVault",
@@ -101,7 +106,8 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "AsrRecoveryPlan",
         "AsrNetworkMapping",
         "DesktopVirtualization",
-        "NetAppFiles"
+        "NetAppFiles",
+        "Databricks"
     )
 
     # Use custom section order if provided, otherwise use default
@@ -120,7 +126,11 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         'VmScaleSet'                = 'Microsoft.Compute/virtualMachineScaleSets'
         'MaintenanceConfiguration'  = 'Microsoft.Maintenance/maintenanceConfigurations'
         'Bastion'               = 'Microsoft.Network/bastionHosts'
+        'ContainerRegistry'     = 'Microsoft.ContainerRegistry/registries'
         'DataCollectionRule'    = 'Microsoft.Insights/dataCollectionRules'
+        'Databricks'            = 'Microsoft.Databricks/workspaces'
+        'NatGateway'            = 'Microsoft.Network/natGateways'
+        'NetworkVirtualAppliance' = 'Microsoft.Compute/virtualMachines'
         'DdosProtectionPlan'    = 'Microsoft.Network/ddosProtectionPlans'
         'DesktopVirtualization' = 'Microsoft.DesktopVirtualization/hostpools'
         'DnsPrivateResolver'    = 'Microsoft.Network/dnsResolvers'
@@ -137,6 +147,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         'NetworkSecurityGroup'  = 'Microsoft.Network/networkSecurityGroups'
         'DiagnosticSetting'     = $null
         'Policy'                = $null
+        'RoleAssignment'        = $null
         'UserAssignedManagedIdentity' = 'Microsoft.ManagedIdentity/userAssignedIdentities'
         'PrivateDnsZone'        = 'Microsoft.Network/privateDnsZones'
         'PrivateEndpoint'       = 'Microsoft.Network/privateEndpoints'
@@ -162,6 +173,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "VmScaleSet" = "Get-AbrAzVmScaleSet"
         "MaintenanceConfiguration" = "Get-AbrAzMaintenanceConfiguration"
         "Bastion" = "Get-AbrAzBastion"
+        "ContainerRegistry" = "Get-AbrAzContainerRegistry"
         "DataCollectionRule" = "Get-AbrAzDataCollectionRule"
         "DdosProtectionPlan" = "Get-AbrAzDdosProtectionPlan"
         "DnsPrivateResolver" = "Get-AbrAzDnsPrivateResolver"
@@ -178,6 +190,7 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "NetworkSecurityGroup" = "Get-AbrAzNetworkSecurityGroup"
         "DiagnosticSetting" = "Get-AbrAzDiagnosticSetting"
         "Policy" = "Get-AbrAzPolicy"
+        "RoleAssignment" = "Get-AbrAzRoleAssignment"
         "UserAssignedManagedIdentity" = "Get-AbrAzUserAssignedManagedIdentity"
         "RouteTable" = "Get-AbrAzRouteTable"
         "NetworkVirtualAppliance"  = "Get-AbrAzNetworkVirtualAppliance"
@@ -195,6 +208,8 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
         "PublicIpAddress" = "Get-AbrAzPublicIpAddress"
         "DesktopVirtualization" = "Get-AbrAzDesktopVirtualization"
         "NetAppFiles" = "Get-AbrAzNetAppFiles"
+        "Databricks" = "Get-AbrAzDatabricks"
+        "NatGateway" = "Get-AbrAzNatGateway"
     }
 
     #region foreach loop
@@ -259,9 +274,13 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
                     }
                 }
 
+                # Records which management groups have had their policy assignments reported, so subscriptions do not repeat them
+                $PolicyState = @{ ReportedManagementGroups = @{} }
+
                 Section -Style Heading1 $($AzTenant.Name) {
                     Get-AbrAzTenant
                     Get-AbrAzManagementGroup
+                    Get-AbrAzNetworkTopology
                     Section -Style Heading2 $LocalizedData.Subscriptions {
                         Get-AbrAzSubscription
 
@@ -270,8 +289,9 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
                                 Write-PScriboMessage ($LocalizedData.SubscriptionID -f $($AzSubscription.Id))
                                 $AzContext = Set-AzContext -Subscription $AzSubscription.Id -Tenant $TenantId
 
+                                $EnabledSections = $SectionOrder | Where-Object { Test-AbrAzInfoLevelEnabled -SectionOrder @($_) -InfoLevel $InfoLevel }
                                 $SubHasResources = $false
-                                foreach ($SectionName in ($SectionOrder | Where-Object { Test-AbrAzInfoLevelEnabled -SectionOrder @($_) -InfoLevel $InfoLevel })) {
+                                foreach ($SectionName in $EnabledSections) {
                                     if (-not $ResourceTypeMap.ContainsKey($SectionName)) {
                                         $SubHasResources = $true
                                         break
@@ -282,6 +302,11 @@ function Invoke-AsBuiltReport.Microsoft.Azure {
                                         $SubHasResources = $true
                                         break
                                     }
+                                }
+
+                                # Sections with no resource type, such as Policy, have nothing to check, so they would otherwise never be reported on their own
+                                if (-not $SubHasResources -and -not ($EnabledSections | Where-Object { $ResourceTypeMap[$_] })) {
+                                    $SubHasResources = $true
                                 }
 
                                 if ($SubHasResources) {

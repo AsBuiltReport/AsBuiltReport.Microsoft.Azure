@@ -44,13 +44,8 @@ function Get-AbrAzPrivateDnsZone {
                             }
                         }
 
-                        $LockMap = @{}
                         $AllLocks = Get-AzResourceLock -ErrorAction SilentlyContinue
-                        foreach ($Lock in $AllLocks) {
-                            $Key = $Lock.ResourceId.ToLower()
-                            if (-not $LockMap.ContainsKey($Key)) { $LockMap[$Key] = @() }
-                            $LockMap[$Key] += $Lock
-                        }
+                        $LockMap = Resolve-AbrAzResourceLockMap -Lock $AllLocks
 
                         $AzPrivateDnsZoneInfo = @()
                         foreach ($AzPrivateDnsZone in $AzPrivateDnsZones) {
@@ -67,11 +62,7 @@ function Get-AbrAzPrivateDnsZone {
                                 $LocalizedData.ProvisioningState         = $AzPrivateDnsZone.Properties.ProvisioningState
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzPrivateDnsZone.ResourceId.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzPrivateDnsZone.ResourceId -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ($null -eq $AzPrivateDnsZone.Tags -or $AzPrivateDnsZone.Tags.Count -eq 0) {

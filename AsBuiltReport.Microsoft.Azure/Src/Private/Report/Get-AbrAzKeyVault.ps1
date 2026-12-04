@@ -36,13 +36,8 @@ function Get-AbrAzKeyVault {
                         }
                         Paragraph ($LocalizedData.ParagraphSummary -f $AzSubscription.Name)
                         BlankLine
-                        $LockMap = @{}
                         $AllLocks = Get-AzResourceLock -ErrorAction SilentlyContinue
-                        foreach ($Lock in $AllLocks) {
-                            $Key = $Lock.ResourceId.ToLower()
-                            if (-not $LockMap.ContainsKey($Key)) { $LockMap[$Key] = @() }
-                            $LockMap[$Key] += $Lock
-                        }
+                        $LockMap = Resolve-AbrAzResourceLockMap -Lock $AllLocks
 
                         $AzKeyVaultInfo = @()
                         foreach ($AzKeyVault in $AzKeyVaults) {
@@ -92,11 +87,7 @@ function Get-AbrAzKeyVault {
                                 })
                             }
 
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzKeyVault.ResourceId.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzKeyVault.ResourceId -LockMap $LockMap -None $LocalizedData.None
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ([string]::IsNullOrEmpty($AzKeyVault.Tags)) {
@@ -125,9 +116,10 @@ function Get-AbrAzKeyVault {
 
                         if ($InfoLevel.KeyVault -ge 2) {
                             foreach ($AzKeyVault in $AzKeyVaultInfo) {
-                                Section -Style NOTOCHeading5 -ExcludeFromTOC "$($AzKeyVault.Name)" {
+                                $AzKeyVaultName = $AzKeyVault.($LocalizedData.Name)
+                                Section -Style NOTOCHeading5 -ExcludeFromTOC $AzKeyVaultName {
                                     $TableParams = @{
-                                        Name = "$($LocalizedData.TableHeading) - $($AzKeyVault.Name)"
+                                        Name = "$($LocalizedData.TableHeading) - $AzKeyVaultName"
                                         List = $true
                                         ColumnWidths = 40, 60
                                     }

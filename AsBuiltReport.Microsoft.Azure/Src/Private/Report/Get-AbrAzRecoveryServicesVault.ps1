@@ -34,13 +34,8 @@ function Get-AbrAzRecoveryServicesVault {
                             Paragraph $LocalizedData.SectionInfo
                             BlankLine
                         }
-                        $LockMap = @{}
                         $AllLocks = Get-AzResourceLock -ErrorAction SilentlyContinue
-                        foreach ($Lock in $AllLocks) {
-                            $Key = $Lock.ResourceId.ToLower()
-                            if (-not $LockMap.ContainsKey($Key)) { $LockMap[$Key] = @() }
-                            $LockMap[$Key] += $Lock
-                        }
+                        $LockMap = Resolve-AbrAzResourceLockMap -Lock $AllLocks
 
                         $AzRsvInfo = @()
                         foreach ($AzRsv in $AzRsvs) {
@@ -84,11 +79,7 @@ function Get-AbrAzRecoveryServicesVault {
                                     default { $AzRsv.Properties.PrivateEndpointStateForSiteRecovery }
                                 }
                             }
-                            $InObj[$LocalizedData.Locks] = $(
-                                $rl = $LockMap[$AzRsv.Id.ToLower()]
-                                if ($rl) { ($rl | ForEach-Object { "$($_.Name) ($($_.Properties.Level))" }) -join [Environment]::NewLine }
-                                else { $LocalizedData.None }
-                            )
+                            $InObj[$LocalizedData.Locks] = Resolve-AbrAzResourceLockText -ResourceId $AzRsv.Id -LockMap $LockMap -None $LocalizedData.None
                             $InObj[$LocalizedData.Tags] = $(
                                 if ($AzRsv.Tags -and $AzRsv.Tags.Count -gt 0) {
                                     ($AzRsv.Tags.GetEnumerator() | ForEach-Object { "$($_.Key): $($_.Value)" }) -join [Environment]::NewLine
@@ -118,7 +109,10 @@ function Get-AbrAzRecoveryServicesVault {
 
                         if ($InfoLevel.RecoveryServicesVault -ge 2) {
                             Paragraph ($LocalizedData.ParagraphDetail -f $AzSubscription.Name)
-                            foreach ($AzRsv in $AzRsvInfo) {
+                            # Rows stay in the same order as $AzRsvs, so a row's vault is found by position, not by name
+                            for ($Index = 0; $Index -lt $AzRsvInfo.Count; $Index++) {
+                                $AzRsv = $AzRsvInfo[$Index]
+                                $AzRsvVault = $AzRsvs[$Index]
                                 Section -Style NOTOCHeading5 -ExcludeFromTOC "$($AzRsv.($LocalizedData.Name))" {
                                     $TableParams = @{
                                         Name         = "$($LocalizedData.Heading) - $($AzRsv.($LocalizedData.Name))"
@@ -129,6 +123,90 @@ function Get-AbrAzRecoveryServicesVault {
                                         $TableParams['Caption'] = "- $($TableParams.Name)"
                                     }
                                     $AzRsv | Table @TableParams
+
+                                    $VaultName = $AzRsv.($LocalizedData.Name)
+                                    $AzBackupPolicies = @(Get-AzRecoveryServicesBackupProtectionPolicy -VaultId $AzRsvVault.Id -ErrorAction SilentlyContinue | Where-Object { $_ } | Sort-Object Name)
+                                    if ($AzBackupPolicies.Count -gt 0) {
+                                        Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.BackupPolicies {
+                                            $PolicyInfo = @()
+                                            foreach ($AzBackupPolicy in $AzBackupPolicies) {
+                                                # Schedule times are held in UTC
+                                                $SchedulePolicy = $AzBackupPolicy.SchedulePolicy
+                                                $RunDays = @($SchedulePolicy.ScheduleRunDays | Where-Object { $_ }) -join ', '
+                                                $RunTimes = @($SchedulePolicy.ScheduleRunTimes | Where-Object { $_ } | ForEach-Object { ([datetime]$_).ToString('HH:mm') }) -join ', '
+                                                $Schedule = "$($SchedulePolicy.ScheduleRunFrequency)"
+                                                if ($Schedule -and $RunDays) { $Schedule += " ($RunDays)" }
+                                                if ($Schedule -and $SchedulePolicy.ScheduleInterval) { $Schedule += ', ' + ($LocalizedData.ScheduleInterval -f $SchedulePolicy.ScheduleInterval) }
+                                                if ($Schedule -and $RunTimes) { $Schedule += ", $RunTimes UTC" }
+
+                                                $RetentionPolicy = $AzBackupPolicy.RetentionPolicy
+                                                $RetentionLines = @()
+                                                if ($RetentionPolicy.IsDailyScheduleEnabled -and $RetentionPolicy.DailySchedule.DurationCountInDays) { $RetentionLines += ($LocalizedData.RetentionDaily -f $RetentionPolicy.DailySchedule.DurationCountInDays) }
+                                                if ($RetentionPolicy.IsWeeklyScheduleEnabled -and $RetentionPolicy.WeeklySchedule.DurationCountInWeeks) { $RetentionLines += ($LocalizedData.RetentionWeekly -f $RetentionPolicy.WeeklySchedule.DurationCountInWeeks) }
+                                                if ($RetentionPolicy.IsMonthlyScheduleEnabled -and $RetentionPolicy.MonthlySchedule.DurationCountInMonths) { $RetentionLines += ($LocalizedData.RetentionMonthly -f $RetentionPolicy.MonthlySchedule.DurationCountInMonths) }
+                                                if ($RetentionPolicy.IsYearlyScheduleEnabled -and $RetentionPolicy.YearlySchedule.DurationCountInYears) { $RetentionLines += ($LocalizedData.RetentionYearly -f $RetentionPolicy.YearlySchedule.DurationCountInYears) }
+                                                if ($RetentionLines.Count -eq 0 -and $RetentionPolicy.RetentionCount) { $RetentionLines += ($LocalizedData.RetentionSimple -f $RetentionPolicy.RetentionCount, $RetentionPolicy.RetentionDurationType) }
+
+                                                $PolicyObj = [Ordered]@{
+                                                    $LocalizedData.Name         = $AzBackupPolicy.Name
+                                                    $LocalizedData.WorkloadType = if ($AzBackupPolicy.WorkloadType) { "$($AzBackupPolicy.WorkloadType)" } else { $LocalizedData.None }
+                                                    $LocalizedData.Schedule     = if ($Schedule) { $Schedule } else { $LocalizedData.None }
+                                                    $LocalizedData.Retention    = if ($RetentionLines.Count -gt 0) { $RetentionLines -join [Environment]::NewLine } else { $LocalizedData.None }
+                                                }
+                                                $PolicyInfo += [PSCustomObject]$PolicyObj
+                                            }
+                                            $TableParams = @{
+                                                Name         = "$($LocalizedData.BackupPolicies) - $VaultName"
+                                                List         = $false
+                                                ColumnWidths = 30, 15, 30, 25
+                                            }
+                                            if ($Report.ShowTableCaptions) {
+                                                $TableParams['Caption'] = "- $($TableParams.Name)"
+                                            }
+                                            $PolicyInfo | Table @TableParams
+                                        }
+                                    }
+
+                                    if ($InfoLevel.RecoveryServicesVault -ge 3) {
+                                        # Each workload type is read separately, as the cmdlet needs a management type and a workload type
+                                        $AzBackupItems = @()
+                                        foreach ($ItemType in @(@('AzureVM', 'AzureVM'), @('AzureStorage', 'AzureFiles'), @('AzureWorkload', 'MSSQL'), @('AzureWorkload', 'SAPHanaDatabase'), @('MAB', 'FileFolder'))) {
+                                            $AzBackupItems += @(Get-AzRecoveryServicesBackupItem -BackupManagementType $ItemType[0] -WorkloadType $ItemType[1] -VaultId $AzRsvVault.Id -ErrorAction SilentlyContinue | Where-Object { $_ })
+                                        }
+                                        if ($AzBackupItems.Count -gt 0) {
+                                            Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.ProtectedItems {
+                                                $ItemInfo = @()
+                                                foreach ($AzBackupItem in $AzBackupItems) {
+                                                    # The item name is an internal identifier, so the friendly name is used where there is one
+                                                    $ItemName = if ($AzBackupItem.FriendlyName) { $AzBackupItem.FriendlyName } elseif ($AzBackupItem.Name) { $AzBackupItem.Name.split(';')[-1] } else { $LocalizedData.None }
+                                                    $ItemObj = [Ordered]@{
+                                                        $LocalizedData.Name             = $ItemName
+                                                        $LocalizedData.WorkloadType     = if ($AzBackupItem.WorkloadType) { "$($AzBackupItem.WorkloadType)" } else { $LocalizedData.None }
+                                                        $LocalizedData.ProtectionState  = if ($AzBackupItem.ProtectionState) { "$($AzBackupItem.ProtectionState)" } else { $LocalizedData.None }
+                                                        $LocalizedData.LastBackupStatus = if ($AzBackupItem.LastBackupStatus) { "$($AzBackupItem.LastBackupStatus)" } else { $LocalizedData.None }
+                                                        $LocalizedData.LastBackupTime   = if ($AzBackupItem.LastBackupTime) { ([datetime]$AzBackupItem.LastBackupTime).ToUniversalTime().ToString('yyyy-MM-dd HH:mm') + ' UTC' } else { $LocalizedData.None }
+                                                        $LocalizedData.Policy           = if ($AzBackupItem.ProtectionPolicyName) { $AzBackupItem.ProtectionPolicyName } else { $LocalizedData.None }
+                                                    }
+                                                    $ItemInfo += [PSCustomObject]$ItemObj
+                                                }
+                                                if ($Healthcheck.RecoveryServicesVault.ProtectionState) {
+                                                    $ItemInfo | Where-Object { $_.$($LocalizedData.ProtectionState) -eq 'ProtectionError' } | Set-Style -Style Critical -Property $LocalizedData.ProtectionState
+                                                }
+                                                if ($Healthcheck.RecoveryServicesVault.LastBackupStatus) {
+                                                    $ItemInfo | Where-Object { $_.$($LocalizedData.LastBackupStatus) -eq 'Failed' } | Set-Style -Style Critical -Property $LocalizedData.LastBackupStatus
+                                                }
+                                                $TableParams = @{
+                                                    Name         = "$($LocalizedData.ProtectedItems) - $VaultName"
+                                                    List         = $false
+                                                    ColumnWidths = 22, 12, 16, 14, 20, 16
+                                                }
+                                                if ($Report.ShowTableCaptions) {
+                                                    $TableParams['Caption'] = "- $($TableParams.Name)"
+                                                }
+                                                $ItemInfo | Sort-Object { $_.($LocalizedData.Name) } | Table @TableParams
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         } else {

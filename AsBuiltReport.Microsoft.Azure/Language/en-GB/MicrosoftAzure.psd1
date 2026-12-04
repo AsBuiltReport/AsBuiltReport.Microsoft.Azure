@@ -17,6 +17,12 @@ InvokeAsBuiltReportMicrosoftAzure = ConvertFrom-StringData @'
     ConnectingWithToken = Connecting to Azure using token for account {0} in tenant {1}.
 '@
 
+# Resource lock text (Resolve-AbrAzResourceLockText)
+ResolveAbrAzResourceLockText = ConvertFrom-StringData @'
+    InheritedResourceGroup = inherited from resource group
+    InheritedSubscription = inherited from subscription
+'@
+
 # Country Code to Country Name mapping (Get-CountryName)
 GetCountryName = ConvertFrom-StringData @'
     CodeNotFound = Country code '{0}' not found.
@@ -75,6 +81,7 @@ GetCountryName = ConvertFrom-StringData @'
     CD = Congo (Democratic Republic)
     CK = Cook Islands
     CR = Costa Rica
+    CI = Côte d'Ivoire
     HR = Croatia
     CU = Cuba
     CW = Curaçao
@@ -404,6 +411,7 @@ GetAbrAzBastion = ConvertFrom-StringData @'
     Location = Location
     Subscription = Subscription
     SubscriptionID = Subscription ID
+    Tier = Tier
     ProvisioningState = Provisioning State
     VirtualNetworkSubnet = Virtual Network / Subnet
     PublicDnsName = Public DNS Name
@@ -437,6 +445,7 @@ GetAbrAzDnsPrivateResolver = ConvertFrom-StringData @'
     EndpointName = Endpoint Name
     IpAddress = IP Address
     IpAllocation = IP Allocation
+    Subnet = Subnet
     Tags = Tags
     None = None
 '@
@@ -859,6 +868,36 @@ GetAbrAzPolicyAssignment = ConvertFrom-StringData @'
     PolicyEnforcement = Policy Enforcement
     Enforce = Enforce
     DoNotEnforce = Do Not Enforce
+    ResourceAssignmentsHeading = Resource Group and Resource Assignments
+    ParagraphResourceAssignments = The following table summarises the policy assignments on resource groups and resources within the {0} subscription.
+    ParagraphResourceAssignmentCount = A further {0} policy assignment(s) apply to resource groups and resources within the {1} subscription. Set the Policy Assignments InfoLevel to 2 to include them.
+    InheritedHeading = Inherited Policy Assignments
+    ParagraphInherited = The {0} subscription inherits the following policy assignments from management groups. They are reported once in the Management Groups section, and are not repeated here.
+    ManagementGroup = Management Group
+    Assignments = Assignments
+'@
+
+# Azure Management Group Policy Assignments (Get-AbrAzPolicyManagementGroupAssignment)
+GetAbrAzPolicyManagementGroupAssignment = ConvertFrom-StringData @'
+    Collecting = Collecting Azure Policy Assignments information.
+    Heading = Policy Assignments
+    TableHeading = Policy Assignment
+    TableHeadings = Policy Assignments
+    Name = Name
+    Description = Description
+    Location = Location
+    Scope = Scope
+    Type = Type
+    ExcludedScopes = Excluded Scopes
+    DefinitionType = Definition Type
+    Policy = Policy
+    Initiative = Initiative
+    Unknown = Unknown
+    PolicyEnforcement = Policy Enforcement
+    Enforce = Enforce
+    DoNotEnforce = Do Not Enforce
+    ParagraphManagementGroup = The following tables list the policy assignments made directly on each management group. Every subscription below a management group inherits these assignments, so they are reported here once and are not repeated for each subscription.
+    ManagementGroupError = Unable to collect the policy assignments of management group {0}: {1}
 '@
 
 # Azure Policy Definitions (Get-AbrAzPolicyDefinition)
@@ -877,6 +916,35 @@ GetAbrAzPolicyDefinition = ConvertFrom-StringData @'
     Policy = Policy
     Initiative = Initiative
     Category = Category
+'@
+
+# Azure Policy Exemptions (Get-AbrAzPolicyExemption)
+GetAbrAzPolicyExemption = ConvertFrom-StringData @'
+    InfoLevel = Policy Exemptions InfoLevel set at {0}.
+    Collecting = Collecting Azure Policy Exemption information.
+    ParagraphDetail = The following sections detail the policy exemptions that apply to the {0} subscription.
+    ParagraphSummary = The following table summarises the policy exemptions that apply to the {0} subscription.
+    Heading = Policy Exemptions
+    TableHeading = Policy Exemption
+    TableHeadings = Policy Exemptions
+    Name = Name
+    Description = Description
+    Scope = Scope
+    ScopeType = Scope Type
+    ManagementGroup = Management Group
+    Subscription = Subscription
+    ResourceGroup = Resource Group
+    Resource = Resource
+    Category = Category
+    PolicyAssignment = Policy Assignment
+    PolicyDefinitions = Exempted Policies
+    AllPolicies = All
+    ExpiresOn = Expires On (UTC)
+    NoExpiry = Never
+    Status = Status
+    Active = Active
+    Expired = Expired
+    ErrorMessage = Unable to collect Policy Exemption information:
 '@
 
 # Azure Private Endpoint (Get-AbrAzPrivateEndpoint)
@@ -936,6 +1004,67 @@ GetAbrAzRecoveryServicesVault = ConvertFrom-StringData @'
     Locks = Locks
     Tags = Tags
     None = None
+    BackupPolicies = Backup Policies
+    ProtectedItems = Protected Items
+    WorkloadType = Workload Type
+    Schedule = Schedule
+    Retention = Retention
+    ProtectionState = Protection State
+    LastBackupStatus = Last Backup Status
+    LastBackupTime = Last Backup Time
+    Policy = Policy
+    ScheduleInterval = every {0} hours
+    RetentionDaily = Daily: {0} days
+    RetentionWeekly = Weekly: {0} weeks
+    RetentionMonthly = Monthly: {0} months
+    RetentionYearly = Yearly: {0} years
+    RetentionSimple = {0} {1}
+'@
+
+# Azure Role Assignments (Get-AbrAzRoleAssignment)
+GetAbrAzRoleAssignment = ConvertFrom-StringData @'
+    InfoLevel = RoleAssignment InfoLevel set at Assignments {0}, CustomRoles {1}.
+    Collecting = Collecting Azure role assignment information.
+    SectionInfo = Azure role-based access control (Azure RBAC) manages access to Azure resources. A role assignment gives a user, group or service principal the permissions of a role at a scope, and those permissions also apply to everything beneath that scope.
+    Heading = Access Control (IAM)
+    AssignmentsHeading = Role Assignments
+    ParagraphAssignments = The following table summarises the role assignments that apply to the {0} subscription, by role and principal type. Principals are not named.
+    AssignmentDetailHeading = Role Assignments by Scope
+    ParagraphDetailUpper = The following table lists the role assignments at root, management group and subscription scope that apply to the {0} subscription.
+    ParagraphDetailAll = The following table lists the role assignments at every scope that apply to the {0} subscription.
+    ParagraphLowerScopeCount = A further {0} role assignments exist on resource groups and resources.
+    Role = Role
+    Users = Users
+    Groups = Groups
+    ServicePrincipals = Service Principals
+    Other = Other
+    Total = Total
+    Type = Type
+    User = User
+    Group = Group
+    ServicePrincipal = Service Principal
+    Scope = Scope
+    AssignmentCount = Assignments
+    RootScope = Root
+    ManagementGroup = Management Group
+    Subscription = Subscription
+    ResourceGroup = Resource Group
+    Resource = Resource
+    Location = Location
+    Unknown = Unknown
+    AssignmentsError = Unable to read role assignments for the {0} subscription.
+    UnknownPrincipals = The principal type of {0} role assignments in the {1} subscription is unknown. The principal may have been deleted, or the account may not be able to read the directory.
+    CustomRolesHeading = Custom Roles
+    ParagraphCustomRoles = The following table summarises the custom roles available to the {0} subscription.
+    CustomRoleTableHeading = Custom Role
+    Name = Name
+    Description = Description
+    AssignableScopes = Assignable Scopes
+    Actions = Actions
+    NotActions = Not Actions
+    DataActions = Data Actions
+    NotDataActions = Not Data Actions
+    CustomRolesError = Unable to read custom roles for the {0} subscription: {1}
 '@
 
 # Azure Route Table (Get-AbrAzRouteTable)
@@ -1065,6 +1194,30 @@ GetAbrAzSubscription = ConvertFrom-StringData @'
     SubscriptionID = Subscription ID
     State = State
     NoSubscriptions = No subscriptions found.
+    GovernanceHeading = Governance Summary
+    GovernanceParagraph = The following table summarises the resource groups, resources, tagging and locks in each subscription.
+    GovernanceError = Unable to collect governance information for subscription '{0}': {1}
+    Subscription = Subscription
+    ResourceGroups = Resource Groups
+    Resources = Resources
+    Tagged = Tagged
+    Locks = Locks
+    TagCoverageHeading = Tag Coverage
+    TagCoverageParagraph = The following table shows how many resources use each tag name across the reported subscriptions.
+    TagCoverageLimit = The {0} most used of {1} tag names are shown.
+    TagCoverageLimitInvalid = The Options.TagCoverageLimit value '{0}' is not a whole number above 0 or *. Using {1}.
+    TagCoverageAll = All {0} tag names are shown.
+    Tag = Tag
+    Coverage = Coverage
+    LockHeading = Resource Locks
+    LockParagraph = The following table lists the management locks in the reported subscriptions. A lock also applies to everything beneath its scope.
+    Resource = Resource
+    Scope = Scope
+    AppliesTo = Applies To
+    Type = Type
+    LockTypeDelete = Delete
+    LockTypeReadOnly = Read-Only
+    Notes = Notes
 '@
 
 # Azure Virtual Machine (Get-AbrAzVirtualMachine)
@@ -1472,6 +1625,35 @@ GetAbrAzManagementGroup = ConvertFrom-StringData @'
     NotFound              = No Management Groups found.
     None                  = None
     ErrorMessage          = Unable to collect Management Group information:
+'@
+
+# Azure Network Topology (Get-AbrAzNetworkTopology)
+GetAbrAzNetworkTopology = ConvertFrom-StringData @'
+    InfoLevel             = NetworkTopology InfoLevel set at {0}.
+    Collecting            = Collecting Azure Virtual Network hub-spoke topology information.
+    SectionInfo           = A hub-and-spoke topology centralises connectivity and security by peering multiple spoke Virtual Networks to a central hub, which typically hosts shared services such as a gateway, firewall, or network virtual appliance. This section documents Virtual Network peering relationships across all subscriptions in the tenant.
+    Heading               = Network Topology
+    TableHeading          = Virtual Network Topology
+    DiagramHeading        = Virtual Network Hub-Spoke Topology
+    DiagramAltText        = Azure virtual network hub-and-spoke topology diagram
+    DiagramError          = Unable to generate Network Topology diagram: {0}.
+    SubscriptionError     = Unable to collect Network Topology information for subscription {0}: {1}.
+    NoPeeredVNets         = No peered Virtual Networks found across any subscription; skipping Network Topology section.
+    Name                  = Name
+    ResourceGroup         = Resource Group
+    Subscription          = Subscription
+    Location              = Location
+    AddressSpace          = Address Space
+    Role                  = Role
+    Hub                   = Hub
+    Spoke                 = Spoke
+    PeerCount             = Peering Count
+    Gateway               = Gateway
+    Firewall              = Firewall
+    Nva                   = NVA
+    Connected             = Connected
+    Disconnected          = Disconnected
+    ErrorMessage          = Unable to collect Network Topology information:
 '@
 
 # Azure Private DNS Zones (Get-AbrAzPrivateDnsZone)
@@ -1913,6 +2095,146 @@ GetAbrAzNetworkVirtualAppliance = ConvertFrom-StringData @'
     NextHopIpAddress = Next Hop IP Address
     Tags = Tags
     None = None
+'@
+
+# Azure Databricks Workspaces (Get-AbrAzDatabricks)
+GetAbrAzDatabricks = ConvertFrom-StringData @'
+    InfoLevel = Databricks InfoLevel set at {0}.
+    Collecting = Collecting Azure Databricks workspace information.
+    SectionInfo = Azure Databricks is an Apache Spark based analytics platform. Each workspace is deployed with a managed resource group that holds the compute, storage and networking resources used by clusters.
+    ParagraphDetail = The following sections detail the configuration of the Databricks workspace(s) within the {0} subscription.
+    ParagraphSummary = The following table summarizes the configuration of the Databricks workspace(s) within the {0} subscription.
+    Heading = Databricks Workspaces
+    TableHeading = Databricks Workspace
+    Name = Name
+    ResourceGroup = Resource Group
+    Location = Location
+    Subscription = Subscription
+    SubscriptionID = Subscription ID
+    Sku = SKU
+    ProvisioningState = Provisioning State
+    PublicNetworkAccess = Public Network Access
+    WorkspaceUrl = Workspace URL
+    WorkspaceId = Workspace ID
+    ManagedResourceGroup = Managed Resource Group
+    NoPublicIp = Secure Cluster Connectivity (No Public IP)
+    VNetInjection = VNet Injection
+    VirtualNetwork = Virtual Network
+    PublicSubnet = Public (Host) Subnet
+    PrivateSubnet = Private (Container) Subnet
+    RequiredNsgRule = Required NSG Rules
+    PrivateEndpoints = Private Endpoint Connections
+    DefaultStorageFirewall = Default Storage Firewall
+    InfrastructureEncryption = Infrastructure Encryption
+    CustomerManagedKeyDbfs = Customer-Managed Key for DBFS
+    ManagedDiskKeySource = Managed Disk Key Source
+    ManagedServicesKeySource = Managed Services Key Source
+    ComplianceSecurityProfile = Compliance Security Profile
+    EnhancedSecurityMonitoring = Enhanced Security Monitoring
+    AutomaticClusterUpdate = Automatic Cluster Update
+    UnityCatalog = Unity Catalog
+    ComputeMode = Compute Mode
+    Locks = Resource Locks
+    Tags = Tags
+    None = None
+    Yes = Yes
+    No = No
+    NotConfigured = Not Configured
+    VNetPeerings = Virtual Network Peerings
+    RemoteVirtualNetwork = Remote Virtual Network
+    PeeringState = Peering State
+    AllowForwardedTraffic = Forwarded Traffic
+    AllowGatewayTransit = Gateway Transit
+    UseRemoteGateway = Use Remote Gateway
+    PrivateEndpointConnections = Private Endpoint Connections
+    ConnectionStatus = Connection Status
+    GroupId = Group ID
+    AccessConnector = Access Connector
+    ErrorMessage = Unable to collect Databricks workspace information:
+'@
+
+# Azure NAT Gateways (Get-AbrAzNatGateway)
+GetAbrAzNatGateway = ConvertFrom-StringData @'
+    InfoLevel = NatGateway InfoLevel set at {0}.
+    Collecting = Collecting Azure NAT Gateway information.
+    SectionInfo = Azure NAT Gateway provides outbound internet connectivity for the subnets it is associated with, using one or more public IP addresses or prefixes as the source address.
+    ParagraphDetail = The following sections detail the configuration of the NAT Gateway(s) within the {0} subscription.
+    ParagraphSummary = The following table summarizes the configuration of the NAT Gateway(s) within the {0} subscription.
+    Heading = NAT Gateways
+    TableHeading = NAT Gateway
+    Name = Name
+    ResourceGroup = Resource Group
+    Location = Location
+    Subscription = Subscription
+    SubscriptionID = Subscription ID
+    Sku = SKU
+    IdleTimeout = Idle Timeout (Minutes)
+    Zones = Availability Zones
+    PublicIpAddresses = Public IP Addresses
+    PublicIpPrefixes = Public IP Prefixes
+    Subnets = Subnets
+    ProvisioningState = Provisioning State
+    Locks = Resource Locks
+    Tags = Tags
+    None = None
+    IpAddress = IP Address
+    IpPrefix = IP Prefix
+    VirtualNetwork = Virtual Network
+    Subnet = Subnet
+    ErrorMessage = Unable to collect NAT Gateway information:
+'@
+
+# Azure Container Registries (Get-AbrAzContainerRegistry)
+GetAbrAzContainerRegistry = ConvertFrom-StringData @'
+    InfoLevel = ContainerRegistry InfoLevel set at {0}.
+    Collecting = Collecting Azure Container Registry information.
+    SectionInfo = Azure Container Registry is a managed registry for storing and managing container images and related artifacts. The SKU determines the available features, such as private endpoints and geo-replication.
+    ParagraphDetail = The following sections detail the configuration of the container registries within the {0} subscription.
+    ParagraphSummary = The following table summarizes the configuration of the container registries within the {0} subscription.
+    Heading = Container Registries
+    TableHeading = Container Registry
+    Name = Name
+    ResourceGroup = Resource Group
+    Location = Location
+    Subscription = Subscription
+    SubscriptionID = Subscription ID
+    Sku = SKU
+    LoginServer = Login Server
+    CreationDate = Creation Date
+    ProvisioningState = Provisioning State
+    PublicNetworkAccess = Public Network Access
+    AdminUser = Admin User
+    AnonymousPull = Anonymous Pull
+    NetworkDefaultAction = Network Default Action
+    NetworkRuleBypass = Trusted Services Bypass
+    IpRules = IP Rules
+    PrivateEndpointConnections = Private Endpoint Connections
+    ZoneRedundancy = Zone Redundancy
+    DataEndpoint = Dedicated Data Endpoints
+    CustomerManagedKey = Customer-Managed Key
+    IdentityType = Identity Type
+    RetentionPolicy = Retention Policy
+    SoftDeletePolicy = Soft Delete Policy
+    QuarantinePolicy = Quarantine Policy
+    TrustPolicy = Content Trust Policy
+    ExportPolicy = Export Policy
+    EntraAuthAsArm = Entra Authentication as ARM
+    Locks = Resource Locks
+    Tags = Tags
+    None = None
+    NotConfigured = Not Configured
+    Enabled = Enabled
+    Disabled = Disabled
+    Yes = Yes
+    No = No
+    Days = days
+    IpAddressOrRange = IP Address or Range
+    Action = Action
+    PrivateEndpoint = Private Endpoint
+    ConnectionStatus = Connection Status
+    Replications = Replications
+    RegionEndpoint = Regional Endpoint
+    ErrorMessage = Unable to collect Container Registry information:
 '@
 
 }

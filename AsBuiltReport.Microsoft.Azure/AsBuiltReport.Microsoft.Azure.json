@@ -12,10 +12,8 @@
     "Options": {
         "ShowSectionInfo": true,
         "ShowTags": true,
-        "EnableDiagrams": true,
-        "DiagramTheme": "White",
-        "DiagramDpi": 600,
-        "NvaPublishers": ["fortinet"],
+        "TagCoverageLimit": 10,
+        "NvaPublishers": [],
         "NvaTag": "",
         "SectionOrder": [
             "ApplicationGateway",
@@ -29,6 +27,7 @@
             "VirtualNetworkGateway",
             "DdosProtectionPlan",
             "VirtualNetwork",
+            "NatGateway",
             "PublicIpAddress",
             "NetworkWatcher",
             "NetworkSecurityGroup",
@@ -39,6 +38,7 @@
             "PrivateDnsZone",
             "Bastion",
             "Policy",
+            "RoleAssignment",
             "UserAssignedManagedIdentity",
             "Firewall",
             "FirewallPolicy",
@@ -47,6 +47,7 @@
             "VirtualMachine",
             "AvailabilitySet",
             "VmScaleSet",
+            "ContainerRegistry",
             "MaintenanceConfiguration",
             "AutomationAccount",
             "RecoveryServicesVault",
@@ -55,7 +56,8 @@
             "AsrRecoveryPlan",
             "AsrNetworkMapping",
             "DesktopVirtualization",
-            "NetAppFiles"
+            "NetAppFiles",
+            "Databricks"
         ]
     },
     "Filter": {
@@ -70,7 +72,9 @@
         "AutomationAccount": 1,
         "AvailabilitySet": 1,
         "Bastion": 1,
+        "ContainerRegistry": 1,
         "DataCollectionRule": 1,
+        "Databricks": 1,
         "DdosProtectionPlan": 1,
         "DesktopVirtualization": 1,
         "DiagnosticSetting": 1,
@@ -85,28 +89,48 @@
         "LogAnalyticsWorkspace": 1,
         "MaintenanceConfiguration": 1,
         "ManagementGroup": 1,
+        "NatGateway": 1,
         "NetAppFiles": 1,
         "NetworkSecurityGroup": 1,
+        "NetworkTopology": 1,
         "NetworkVirtualAppliance": 1,
         "NetworkWatcher": 1,
         "Policy": {
 			"Assignments": 1,
-			"Definitions": 0
+			"Definitions": 0,
+			"Exemptions": 1
 		},
         "PrivateDnsZone": 1,
         "PrivateEndpoint": 2,
         "PublicIpAddress": 1,
         "RecoveryServicesVault": 1,
+        "RoleAssignment": {
+            "Assignments": 1,
+            "CustomRoles": 1
+        },
         "RouteTable": 1,
         "SiteRecovery": 1,
         "StorageAccount": 1,
         "Subscription": 1,
-        "Tenant": 0,
+        "Tenant": 1,
         "UserAssignedManagedIdentity": 1,
         "VirtualMachine": 1,
         "VirtualNetwork": 1,
         "VirtualNetworkGateway": 1,
         "VmScaleSet": 1
+    },
+    "Diagram": {
+        "ManagementGroup": {
+            "Enabled": false,
+            "Theme": "White",
+            "Dpi": 600
+        },
+        "NetworkTopology": {
+            "Enabled": false,
+            "Theme": "White",
+            "Dpi": 600,
+            "Columns": 4
+        }
     },
     "HealthCheck": {
         "ApplicationGateway": {
@@ -125,8 +149,20 @@
         "Bastion": {
             "ProvisioningState": true
         },
+        "ContainerRegistry": {
+            "ProvisioningState": true,
+            "PublicNetworkAccess": true,
+            "AdminUser": true,
+            "AnonymousPull": true
+        },
         "DataCollectionRule": {
             "ProvisioningState": true
+        },
+        "Databricks": {
+            "ProvisioningState": true,
+            "PublicNetworkAccess": true,
+            "NoPublicIp": true,
+            "VNetInjection": true
         },
         "DdosProtectionPlan": {
             "ProvisioningState": true
@@ -176,6 +212,11 @@
             "PublicNetworkAccessForIngestion": true,
             "PublicNetworkAccessForQuery": true
         },
+        "NatGateway": {
+            "ProvisioningState": true,
+            "NoPublicIp": true,
+            "NoSubnet": true
+        },
         "NetAppFiles": {
             "PoolCapacity": true,
             "AdHealth": true,
@@ -194,6 +235,9 @@
             "ProvisioningState": true,
             "FlowLogEnabled": true
         },
+        "Policy": {
+            "ExpiredExemptions": true
+        },
         "PrivateDnsZone": {
             "ProvisioningState": true,
             "VirtualNetworkLinks": true
@@ -211,7 +255,9 @@
             "PrivateEndpointStateForBackup": true,
             "SoftDeleteEnabled": true,
             "ImmutabilityEnabled": true,
-            "PublicNetworkAccess": true
+            "PublicNetworkAccess": true,
+            "ProtectionState": true,
+            "LastBackupStatus": true
         },
         "RouteTable": {
             "ProvisioningState": true
