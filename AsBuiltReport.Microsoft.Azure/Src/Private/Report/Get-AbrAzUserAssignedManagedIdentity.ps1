@@ -20,6 +20,8 @@ function Get-AbrAzUserAssignedManagedIdentity {
     begin {
         $LocalizedData = $reportTranslate.GetAbrAzUserAssignedManagedIdentity
         Write-PScriboMessage ($LocalizedData.InfoLevel -f $InfoLevel.UserAssignedManagedIdentity)
+        # Client and principal IDs identify the service principal behind each identity
+        $ShowIdentities = $Options.ShowIdentities.UserAssignedManagedIdentity
     }
 
     process {
@@ -42,10 +44,12 @@ function Get-AbrAzUserAssignedManagedIdentity {
                                 $LocalizedData.Location       = $AzLocationLookup."$($AzUAMI.Location)"
                                 $LocalizedData.Subscription   = "$($AzSubscriptionLookup.(($AzUAMI.Id).split('/')[2]))"
                                 $LocalizedData.SubscriptionID = ($AzUAMI.Id).split('/')[2]
-                                $LocalizedData.ClientID       = $AzUAMI.ClientId
-                                $LocalizedData.PrincipalID    = $AzUAMI.PrincipalId
-                                $LocalizedData.TenantID       = $AzUAMI.TenantId
                             }
+                            if ($ShowIdentities) {
+                                $InObj[$LocalizedData.ClientID] = $AzUAMI.ClientId
+                                $InObj[$LocalizedData.PrincipalID] = $AzUAMI.PrincipalId
+                            }
+                            $InObj[$LocalizedData.TenantID] = $AzUAMI.TenantId
 
                             if ($Options.ShowTags) {
                                 $InObj[$LocalizedData.Tags] = if ($null -eq $AzUAMI.Tags -or $AzUAMI.Tags.Count -eq 0) {
@@ -80,8 +84,12 @@ function Get-AbrAzUserAssignedManagedIdentity {
                             $TableParams = @{
                                 Name         = "$($LocalizedData.TableHeading) - $($AzSubscription.Name)"
                                 List         = $false
-                                Columns      = $LocalizedData.Name, $LocalizedData.ResourceGroup, $LocalizedData.Location, $LocalizedData.ClientID
-                                ColumnWidths = 30, 25, 20, 25
+                                Columns      = $LocalizedData.Name, $LocalizedData.ResourceGroup, $LocalizedData.Location
+                                ColumnWidths = 40, 35, 25
+                            }
+                            if ($ShowIdentities) {
+                                $TableParams.Columns = $LocalizedData.Name, $LocalizedData.ResourceGroup, $LocalizedData.Location, $LocalizedData.ClientID
+                                $TableParams.ColumnWidths = 30, 25, 20, 25
                             }
                             if ($Report.ShowTableCaptions) {
                                 $TableParams['Caption'] = "- $($TableParams.Name)"
@@ -92,7 +100,9 @@ function Get-AbrAzUserAssignedManagedIdentity {
                 }
             }
         } catch {
-            Write-PScriboMessage -IsWarning "$($LocalizedData.ErrorMessage) $($_.Exception.Message)"
+            # With identities hidden, report the exception type only: messages can quote client or principal IDs
+            $ErrorDetail = if ($ShowIdentities) { $_.Exception.Message } else { $_.Exception.GetType().Name }
+            Write-PScriboMessage -IsWarning "$($LocalizedData.ErrorMessage) $ErrorDetail"
         }
     }
 

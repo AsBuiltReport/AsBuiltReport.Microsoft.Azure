@@ -1481,7 +1481,9 @@ GetAbrAzDesktopVirtualization = ConvertFrom-StringData @'
     NoActiveToken = Kein aktives Token
     None = Keine
     Unassigned = Nicht zugewiesen
+    Assigned = Zugewiesen
     Allowed = Erlaubt
+    ErrorMessage = Azure Virtual Desktop-Informationen konnten nicht erfasst werden:
 '@
 
 
@@ -1603,6 +1605,7 @@ GetAbrAzNetAppFiles = ConvertFrom-StringData @'
     CustomerManaged = Kundenverwaltet
     Yes = Yes
     No = No
+    ErrorMessage = Azure NetApp Files-Informationen konnten nicht erfasst werden:
 '@
 
 # Azure Management Groups (Get-AbrAzManagementGroup)

@@ -22,6 +22,8 @@ function Get-AbrAzNetAppFiles {
     begin {
         $LocalizedData = $reportTranslate.GetAbrAzNetAppFiles
         Write-PScriboMessage ($LocalizedData.InfoLevel -f $InfoLevel.NetAppFiles)
+        # The Active Directory connection's username is a domain account
+        $ShowIdentities = $Options.ShowIdentities.NetAppFiles
     }
 
     process {
@@ -110,17 +112,19 @@ function Get-AbrAzNetAppFiles {
                                                 foreach ($Ad in $NetAppAccount.ActiveDirectories) {
                                                     $AdObj = [Ordered]@{
                                                         $LocalizedData.Domain = if ($Ad.Domain) { $Ad.Domain } else { '--' }
-                                                        $LocalizedData.Username = if ($Ad.Username) { $Ad.Username } else { '--' }
-                                                        $LocalizedData.Site = if ($Ad.Site) { $Ad.Site } else { '--' }
-                                                        $LocalizedData.OrganizationalUnit = if ($Ad.OrganizationalUnit) { $Ad.OrganizationalUnit } else { '--' }
-                                                        $LocalizedData.SmbServerName = if ($Ad.SmbServerName) { $Ad.SmbServerName } else { '--' }
-                                                        $LocalizedData.DnsServers = if ($Ad.Dns) { $Ad.Dns } else { '--' }
-                                                        $LocalizedData.AesEncryption = if ($Ad.AesEncryption) { $LocalizedData.Yes } else { $LocalizedData.No }
-                                                        $LocalizedData.LdapSigning = if ($Ad.LdapSigning) { $LocalizedData.Yes } else { $LocalizedData.No }
-                                                        $LocalizedData.EncryptDCConnection = if ($Ad.EncryptDCConnections) { $LocalizedData.Yes } else { $LocalizedData.No }
-                                                        $LocalizedData.AllowLocalNfsUsersWithLdap = if ($Ad.AllowLocalNfsUsersWithLdap) { $LocalizedData.Yes } else { $LocalizedData.No }
-                                                        $LocalizedData.Status = if ($Ad.Status) { $Ad.Status } else { '--' }
                                                     }
+                                                    if ($ShowIdentities) {
+                                                        $AdObj[$LocalizedData.Username] = if ($Ad.Username) { $Ad.Username } else { '--' }
+                                                    }
+                                                    $AdObj[$LocalizedData.Site] = if ($Ad.Site) { $Ad.Site } else { '--' }
+                                                    $AdObj[$LocalizedData.OrganizationalUnit] = if ($Ad.OrganizationalUnit) { $Ad.OrganizationalUnit } else { '--' }
+                                                    $AdObj[$LocalizedData.SmbServerName] = if ($Ad.SmbServerName) { $Ad.SmbServerName } else { '--' }
+                                                    $AdObj[$LocalizedData.DnsServers] = if ($Ad.Dns) { $Ad.Dns } else { '--' }
+                                                    $AdObj[$LocalizedData.AesEncryption] = if ($Ad.AesEncryption) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                                    $AdObj[$LocalizedData.LdapSigning] = if ($Ad.LdapSigning) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                                    $AdObj[$LocalizedData.EncryptDCConnection] = if ($Ad.EncryptDCConnections) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                                    $AdObj[$LocalizedData.AllowLocalNfsUsersWithLdap] = if ($Ad.AllowLocalNfsUsersWithLdap) { $LocalizedData.Yes } else { $LocalizedData.No }
+                                                    $AdObj[$LocalizedData.Status] = if ($Ad.Status) { $Ad.Status } else { '--' }
                                                     $AdInfo += [PSCustomObject]$AdObj
                                                 }
 
@@ -625,7 +629,9 @@ function Get-AbrAzNetAppFiles {
                 }
             }
         } Catch {
-            Write-PScriboMessage -IsWarning $($_.Exception.Message)
+            # With identities hidden, report the exception type only: messages can quote the domain username
+            $ErrorDetail = if ($ShowIdentities) { $_.Exception.Message } else { $_.Exception.GetType().Name }
+            Write-PScriboMessage -IsWarning "$($LocalizedData.ErrorMessage) $ErrorDetail"
         }
     }
 

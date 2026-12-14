@@ -47,6 +47,18 @@ BeforeDiscovery {
             @{ Path = "$($Section.Name).$Check"; ReadBy = $ReadBy }
         }
     }
+
+    # The Options.ShowIdentities keys the code reads, and the ones in the JSON
+    $IdentityReads = foreach ($File in (Get-ChildItem -Path (Join-Path -Path $ModuleRoot -ChildPath 'Src') -Filter '*.ps1' -Recurse)) {
+        foreach ($Match in [regex]::Matches((Get-Content -LiteralPath $File.FullName -Raw), '\$Options\.ShowIdentities\.(\w+)')) {
+            [PSCustomObject]@{ Section = $Match.Groups[1].Value; File = $File.Name }
+        }
+    }
+    $script:ShowIdentityReadCases = @($IdentityReads | Select-Object -ExpandProperty Section -Unique | ForEach-Object { @{ Section = $_ } })
+    $script:ShowIdentitySettingCases = foreach ($Setting in $JsonConfig.Options.ShowIdentities.PSObject.Properties) {
+        $ReadBy = @($IdentityReads | Where-Object { $_.Section -eq $Setting.Name } | Select-Object -ExpandProperty File -Unique)
+        @{ Section = $Setting.Name; Value = $Setting.Value; ReadBy = $ReadBy }
+    }
 }
 
 BeforeAll {
@@ -423,6 +435,25 @@ Describe 'AsBuiltReport.Microsoft.Azure Module Tests' {
             $JsonConfig.Diagram.NetworkTopology.PSObject.Properties.Name | Should -Contain 'Theme'
             $JsonConfig.Diagram.NetworkTopology.PSObject.Properties.Name | Should -Contain 'Dpi'
             $JsonConfig.Diagram.NetworkTopology.PSObject.Properties.Name | Should -Contain 'Columns'
+        }
+
+        # Options.ShowIdentities has one key per section that can report identities, named after its InfoLevel key
+        It 'Options.ShowIdentities.<Section>, which the code reads, is in the configuration' -ForEach $script:ShowIdentityReadCases {
+            $JsonConfig.Options.ShowIdentities.PSObject.Properties.Name | Should -Contain $Section
+        }
+
+        It 'Options.ShowIdentities.<Section> matches an InfoLevel key' -ForEach $script:ShowIdentitySettingCases {
+            $JsonConfig.InfoLevel.PSObject.Properties.Name | Should -Contain $Section
+        }
+
+        It 'Options.ShowIdentities.<Section> is read by the code' -ForEach $script:ShowIdentitySettingCases {
+            @($ReadBy).Count | Should -BeGreaterThan 0 -Because "no function reads Options.ShowIdentities.$Section"
+        }
+
+        # Reports get shared widely, so a new configuration file hides identities until a user turns them on
+        It 'Options.ShowIdentities.<Section> is false by default' -ForEach $script:ShowIdentitySettingCases {
+            $Value | Should -BeOfType [bool]
+            $Value | Should -BeFalse
         }
 
         It 'InfoLevel Policy should be a complex object with Assignments, Definitions and Exemptions' {

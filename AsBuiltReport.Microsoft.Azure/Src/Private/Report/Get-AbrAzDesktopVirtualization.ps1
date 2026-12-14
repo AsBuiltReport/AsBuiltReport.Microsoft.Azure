@@ -21,6 +21,8 @@ function Get-AbrAzDesktopVirtualization {
     begin {
         $LocalizedData = $reportTranslate.GetAbrAzDesktopVirtualization
         Write-PScriboMessage ($LocalizedData.InfoLevel -f $InfoLevel.DesktopVirtualization)
+        # Assigned users of personal session hosts and users of active sessions
+        $ShowIdentities = $Options.ShowIdentities.DesktopVirtualization
     }
 
     process {
@@ -202,7 +204,7 @@ function Get-AbrAzDesktopVirtualization {
 
                                                     # Add assigned user for personal host pools
                                                     if ($AzHostPool.HostPoolType -eq 'Personal') {
-                                                        $InObj[$LocalizedData.AssignedUser] = if ($SH.AssignedUser) { $SH.AssignedUser } else { $LocalizedData.Unassigned }
+                                                        $InObj[$LocalizedData.AssignedUser] = if (-not $SH.AssignedUser) { $LocalizedData.Unassigned } elseif ($ShowIdentities) { $SH.AssignedUser } else { $LocalizedData.Assigned }
                                                     }
 
                                                     $SessionHostInfo += [PSCustomObject]$InObj
@@ -234,7 +236,7 @@ function Get-AbrAzDesktopVirtualization {
                                                             $LocalizedData.VMResourceId = $(if ($SH.ResourceId) { $SH.ResourceId } else { '--' })
                                                         }
                                                         if ($AzHostPool.HostPoolType -eq 'Personal') {
-                                                            $ShDetail[$LocalizedData.AssignedUser] = if ($SH.AssignedUser) { $SH.AssignedUser } else { $LocalizedData.Unassigned }
+                                                            $ShDetail[$LocalizedData.AssignedUser] = if (-not $SH.AssignedUser) { $LocalizedData.Unassigned } elseif ($ShowIdentities) { $SH.AssignedUser } else { $LocalizedData.Assigned }
                                                         }
                                                         # Expanded health checks
                                                         if ($SH.HealthCheckResult) {
@@ -291,19 +293,25 @@ function Get-AbrAzDesktopVirtualization {
                                                 Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.ActiveSessionsHeading {
                                                     $SessionInfo = @()
                                                     foreach ($US in $UserSessions) {
-                                                        $SessionInfo += [PSCustomObject][Ordered]@{
-                                                            $LocalizedData.User = $(if ($US.ActiveDirectoryUserName) { $US.ActiveDirectoryUserName } elseif ($US.UserPrincipalName) { $US.UserPrincipalName } else { '--' })
-                                                            $LocalizedData.SessionHost = (($US.Name -split '/')[1] -split '\.')[0]
-                                                            $LocalizedData.State = $(if ($US.SessionState) { $US.SessionState } else { '--' })
-                                                            $LocalizedData.Application = $(if ($US.ApplicationType) { $US.ApplicationType } else { '--' })
-                                                            $LocalizedData.CreateTime = $(if ($US.CreateTime) { $US.CreateTime.ToString('yyyy-MM-dd HH:mm') } else { '--' })
+                                                        $SessionObj = [Ordered]@{}
+                                                        if ($ShowIdentities) {
+                                                            $SessionObj[$LocalizedData.User] = $(if ($US.ActiveDirectoryUserName) { $US.ActiveDirectoryUserName } elseif ($US.UserPrincipalName) { $US.UserPrincipalName } else { '--' })
                                                         }
+                                                        $SessionObj[$LocalizedData.SessionHost] = (($US.Name -split '/')[1] -split '\.')[0]
+                                                        $SessionObj[$LocalizedData.State] = $(if ($US.SessionState) { $US.SessionState } else { '--' })
+                                                        $SessionObj[$LocalizedData.Application] = $(if ($US.ApplicationType) { $US.ApplicationType } else { '--' })
+                                                        $SessionObj[$LocalizedData.CreateTime] = $(if ($US.CreateTime) { $US.CreateTime.ToString('yyyy-MM-dd HH:mm') } else { '--' })
+                                                        $SessionInfo += [PSCustomObject]$SessionObj
                                                     }
                                                     $TableParams = @{
                                                         Name = "Active Sessions - $($AzHostPool.Name)"
                                                         List = $false
-                                                        Columns = $LocalizedData.User, $LocalizedData.SessionHost, $LocalizedData.State, $LocalizedData.Application, $LocalizedData.CreateTime
-                                                        ColumnWidths = 25, 25, 15, 15, 20
+                                                        Columns = $LocalizedData.SessionHost, $LocalizedData.State, $LocalizedData.Application, $LocalizedData.CreateTime
+                                                        ColumnWidths = 35, 20, 20, 25
+                                                    }
+                                                    if ($ShowIdentities) {
+                                                        $TableParams.Columns = $LocalizedData.User, $LocalizedData.SessionHost, $LocalizedData.State, $LocalizedData.Application, $LocalizedData.CreateTime
+                                                        $TableParams.ColumnWidths = 25, 25, 15, 15, 20
                                                     }
                                                     if ($Report.ShowTableCaptions) {
                                                         $TableParams['Caption'] = "- $($TableParams.Name)"
@@ -579,7 +587,9 @@ function Get-AbrAzDesktopVirtualization {
                 }
             }
         } Catch {
-            Write-PScriboMessage -IsWarning $($_.Exception.Message)
+            # With identities hidden, report the exception type only: messages can quote user names
+            $ErrorDetail = if ($ShowIdentities) { $_.Exception.Message } else { $_.Exception.GetType().Name }
+            Write-PScriboMessage -IsWarning "$($LocalizedData.ErrorMessage) $ErrorDetail"
         }
     }
 

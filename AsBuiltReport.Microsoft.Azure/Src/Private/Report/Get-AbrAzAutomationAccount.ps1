@@ -21,6 +21,8 @@ function Get-AbrAzAutomationAccount {
     begin {
         $LocalizedData = $reportTranslate.GetAbrAzAutomationAccount
         Write-PScriboMessage ($LocalizedData.InfoLevel -f $InfoLevel.AutomationAccount)
+        # Credential usernames are often service accounts or real users
+        $ShowIdentities = $Options.ShowIdentities.AutomationAccount
     }
 
     process {
@@ -165,15 +167,17 @@ function Get-AbrAzAutomationAccount {
                                             $CredentialInfo = @()
                                             foreach ($Credential in $AzCredentials) {
                                                 $InObj = [Ordered]@{
-                                                    $LocalizedData.Name     = $Credential.Name
-                                                    $LocalizedData.UserName = $Credential.UserName
+                                                    $LocalizedData.Name = $Credential.Name
+                                                }
+                                                if ($ShowIdentities) {
+                                                    $InObj[$LocalizedData.UserName] = $Credential.UserName
                                                 }
                                                 $CredentialInfo += [PSCustomObject]$InObj
                                             }
                                             $TableParams = @{
                                                 Name         = "$($LocalizedData.CredentialsHeading) - $AcctName"
                                                 List         = $false
-                                                ColumnWidths = 40, 60
+                                                ColumnWidths = if ($ShowIdentities) { 40, 60 } else { 100 }
                                             }
                                             if ($Report.ShowTableCaptions) {
                                                 $TableParams['Caption'] = "- $($TableParams.Name)"
@@ -201,7 +205,9 @@ function Get-AbrAzAutomationAccount {
                 }
             }
         } catch {
-            Write-PScriboMessage -IsWarning "$($LocalizedData.ErrorMessage) $($_.Exception.Message)"
+            # With identities hidden, report the exception type only: messages can quote usernames
+            $ErrorDetail = if ($ShowIdentities) { $_.Exception.Message } else { $_.Exception.GetType().Name }
+            Write-PScriboMessage -IsWarning "$($LocalizedData.ErrorMessage) $ErrorDetail"
         }
     }
 

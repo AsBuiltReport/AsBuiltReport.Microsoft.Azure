@@ -1,5 +1,13 @@
 # :arrows_clockwise: Microsoft Azure As Built Report Changelog
 
+## [Unreleased]
+
+### Added
+* Add `Options.ShowIdentities`, with one true/false key for each section that can report the identities of users, groups and service principals: `AutomationAccount`, `DesktopVirtualization`, `NetAppFiles` and `UserAssignedManagedIdentity`. All are `false` by default
+
+### Changed
+* **Breaking:** Hide identities by default. With its `ShowIdentities` key `false` or missing, a section leaves out Automation Account credential usernames, the users of active Azure Virtual Desktop sessions, the NetApp Files Active Directory username, and the client and principal IDs of user assigned managed identities. Personal Azure Virtual Desktop session hosts show Assigned or Unassigned instead of the user. These sections now report only the exception type in warnings, as exception messages can quote identities. Set a section's key to `true` to show them as before
+
 ## [0.4.0] - 2026-12-04
 
 ### Added

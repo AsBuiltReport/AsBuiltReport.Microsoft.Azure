@@ -15,6 +15,12 @@
         "TagCoverageLimit": 10,
         "NvaPublishers": [],
         "NvaTag": "",
+        "ShowIdentities": {
+            "AutomationAccount": false,
+            "DesktopVirtualization": false,
+            "NetAppFiles": false,
+            "UserAssignedManagedIdentity": false
+        },
         "SectionOrder": [
             "ApplicationGateway",
             "StorageAccount",
